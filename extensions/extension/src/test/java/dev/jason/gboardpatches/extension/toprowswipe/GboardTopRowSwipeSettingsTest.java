@@ -426,7 +426,8 @@ public final class GboardTopRowSwipeSettingsTest {
         assertTrue(screen.getRows().get(0).isEnabled());
         assertEquals("Manage actions & groups", screen.getRows().get(1).getTitle());
         assertTrue(screen.getRows().get(1) instanceof GboardPatchesSettingsContract.NavigationRow);
-        assertEquals("Custom Keyboard Profiles", screen.getRows().get(2).getTitle());\n        assertEquals("Toolbar panel button", screen.getRows().get(3).getTitle());
+        assertEquals("Custom Keyboard Profiles", screen.getRows().get(2).getTitle());
+        assertEquals("Toolbar panel button", screen.getRows().get(3).getTitle());
         assertTrue(screen.getRows().get(3).isRestartRequired());
         assertEquals(
                 GboardTopRowSwipeSettings.PREF_KEY_SNIPPETS_SCRIPTS_TOOLBAR_PANEL_ENABLED,
@@ -443,14 +444,14 @@ public final class GboardTopRowSwipeSettingsTest {
         assertTrue(screen.getRows().get(12) instanceof GboardPatchesSettingsContract.NavigationRow);
         assertEquals("Examples", screen.getRows().get(12).getTitle());
         assertTrue(screen.getRows().get(11) instanceof GboardPatchesSettingsContract.NavigationRow);
-        assertEquals("Execution Model", screen.getRows().get(12).getTitle());
+        assertEquals("Execution Model", screen.getRows().get(13).getTitle());
         assertEquals(
                 "Use input for selected text. Return a string to commit it. Each tap starts a fresh QuickJS runtime.",
-                screen.getRows().get(12).getSummary());
-        assertEquals("Return & Commit", screen.getRows().get(13).getTitle());
-        assertEquals("Limits & Fail-Closed", screen.getRows().get(14).getTitle());
-        assertEquals("QuickJS-NG Documentation", screen.getRows().get(15).getTitle());
-        for (int index = 10; index <= 15; index++) {
+                screen.getRows().get(13).getSummary());
+        assertEquals("Return & Commit", screen.getRows().get(14).getTitle());
+        assertEquals("Limits & Fail-Closed", screen.getRows().get(15).getTitle());
+        assertEquals("QuickJS-NG Documentation", screen.getRows().get(16).getTitle());
+        for (int index = 11; index <= 16; index++) {
             assertTrue("Guide row should stay readable when master switch is off: "
                     + screen.getRows().get(index).getTitle(),
                     screen.getRows().get(index).isEnabled());

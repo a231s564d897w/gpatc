@@ -29,8 +29,9 @@ public final class GboardZhuyinSlideRuntimeSourceTest {
         assertTrue(source.contains("actionSetClass.getDeclaredField(\"g\")"));
         assertTrue(source.contains("actionSetClass.getDeclaredField(\"h\")"));
         assertTrue(source.contains("keyViewIdField = findFieldOrNull(actionSetClass, \"d\")"));
-        assertTrue(source.contains("keyViewIdField == null"));\n        assertTrue(source.contains("keyViewIdField.getInt(metadata)"));
-        assertTrue(source.contains('metadataBuilderClass, "y", int[].class, List.class'));
+        assertTrue(source.contains("keyViewIdField == null"));
+        assertTrue(source.contains("keyViewIdField.getInt(metadata)"));
+        assertTrue(source.contains("metadataBuilderClass, \"y\", int[].class, List.class"));
         assertTrue(source.contains("findMethodOrNull("));
         assertTrue(source.contains("setKeyLabelTextsMethod.invoke(builder, ids.clone(), updatedLabels)"));
         String primaryLabelDeclaration = "String primaryLabel(Object metadata)";
