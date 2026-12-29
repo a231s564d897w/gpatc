@@ -174,7 +174,7 @@ final class GboardTopRowSwipeSettingsPreviewData {
             if (display.isEmpty()) {
                 continue;
             }
-            String commit = raw.commitText != null ? raw.commitText.trim() : "";
+            String commit = raw.commitText != null ? raw.commitText : "";
             if (commit.isEmpty()) {
                 commit = display;
             }

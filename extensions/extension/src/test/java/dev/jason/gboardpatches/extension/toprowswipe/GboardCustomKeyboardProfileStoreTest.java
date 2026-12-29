@@ -103,6 +103,36 @@ public final class GboardCustomKeyboardProfileStoreTest {
         assertEquals("keyboard_11_key_24", parsed.get(parsed.size() - 1).id);
     }
 
+    @Test
+    public void snippetsAndScriptsCodecPreservesPlainTextActionWhitespace() {
+        List<GboardTopRowSwipeSettings.ActionGroup> groups = List.of(
+                new GboardTopRowSwipeSettings.ActionGroup("mlbb_keyboard", "MLBB Keyboard"));
+        List<SlotText> allActions = new ArrayList<>();
+        for (int index = 0; index < GboardTopRowSwipeKeyLayout.ACTION_COUNT; index++) {
+            allActions.add(new SlotText(
+                    "key_" + index,
+                    "mlbb_keyboard",
+                    "KEY" + index,
+                    "callout fragment " + index + " ",
+                    false,
+                    "",
+                    GboardTopRowSwipeSettings.DEFAULT_TIMEOUT_MS));
+        }
+
+        String json = GboardTopRowSwipeSettingsPreviewData.serializeActionsJson(
+                allActions,
+                groups,
+                GboardTopRowSwipeSettings.DEFAULT_TIMEOUT_MAX_MS);
+        List<SlotText> parsed = GboardTopRowSwipeSettingsPreviewData.parseActionsJson(
+                json,
+                groups,
+                GboardTopRowSwipeSettings.DEFAULT_TIMEOUT_MAX_MS);
+
+        assertEquals("callout fragment 0 ", parsed.get(0).commitText);
+        assertEquals("callout fragment 24 ", parsed.get(24).commitText);
+        assertTrue(GboardCustomKeyboardProfileStore.isCompleteKeyboardProfile(parsed));
+    }
+
     private static List<SlotText> actions(int count, boolean script, boolean emptyCommit) {
         List<SlotText> result = new ArrayList<>();
         for (int index = 0; index < count; index++) {
