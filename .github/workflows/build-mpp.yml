@@ -44,7 +44,7 @@ jobs:
 
           ./gradlew --no-daemon \
             --init-script "$RUNNER_TEMP/disable-tests.init.gradle" \
-            :patches:buildAndroid
+            buildAndroid
 
       - name: Verify generated .mpp
         id: package
