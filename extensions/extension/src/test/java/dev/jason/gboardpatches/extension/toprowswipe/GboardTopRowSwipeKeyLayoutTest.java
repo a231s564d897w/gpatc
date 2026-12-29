@@ -1,6 +1,8 @@
 package dev.jason.gboardpatches.extension.toprowswipe;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
@@ -27,6 +29,14 @@ public final class GboardTopRowSwipeKeyLayoutTest {
         assertEquals(-1, GboardTopRowSwipeKeyLayout.indexForLabel("ab"));
         assertEquals(null, GboardTopRowSwipeKeyLayout.labelAt(-1));
         assertEquals(null, GboardTopRowSwipeKeyLayout.labelAt(25));
+    }
+
+    @Test
+    public void limitsAlphabetKeysToKnownGboardQwertyMetadataIds() {
+        assertTrue(GboardTopRowSwipeKeyLayout.isEnglishQwertyKeyId(0x7f0b17df));
+        assertTrue(GboardTopRowSwipeKeyLayout.isEnglishQwertyKeyId(0x7f0b19f5));
+        assertFalse(GboardTopRowSwipeKeyLayout.isEnglishQwertyKeyId(0));
+        assertFalse(GboardTopRowSwipeKeyLayout.isEnglishQwertyKeyId(0x7f0b17de));
     }
 
     @Test

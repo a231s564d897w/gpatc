@@ -28,6 +28,8 @@ public final class GboardZhuyinSlideRuntimeSourceTest {
         assertTrue(source.contains("actionSetClass.getDeclaredField(\"f\")"));
         assertTrue(source.contains("actionSetClass.getDeclaredField(\"g\")"));
         assertTrue(source.contains("actionSetClass.getDeclaredField(\"h\")"));
+        assertTrue(source.contains("keyViewIdField = actionSetClass.getDeclaredField(\"d\")"));
+        assertTrue(source.contains("keyViewIdField.getInt(metadata)"));
         assertTrue(source.contains("\"y\", int[].class, List.class"));
         assertTrue(source.contains("setKeyLabelTextsMethod.invoke(builder, ids.clone(), updatedLabels)"));
         assertEquals(1, source.split("String primaryLabel(Object metadata)").length - 1);

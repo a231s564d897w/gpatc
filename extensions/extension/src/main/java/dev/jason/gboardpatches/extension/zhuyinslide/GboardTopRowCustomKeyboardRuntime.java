@@ -17,6 +17,7 @@ import java.util.WeakHashMap;
 import dev.jason.gboardpatches.extension.toprowswipe.GboardCustomKeyboardProfileStore;
 import dev.jason.gboardpatches.extension.toprowswipe.GboardTopRowFloatingPanelRuntime;
 import dev.jason.gboardpatches.extension.toprowswipe.GboardTopRowSwipeSettings;
+import dev.jason.gboardpatches.extension.toprowswipe.GboardTopRowSwipeKeyLayout;
 
 /** Applies the selected 25-key Latin profile to Gboard's matching SoftKey views. */
 public final class GboardTopRowCustomKeyboardRuntime {
@@ -45,6 +46,15 @@ public final class GboardTopRowCustomKeyboardRuntime {
             GboardZhuyinSlideRuntimeSupport support =
                     supportFor(softKeyView.getClass().getClassLoader());
             String keyLabel = support.primaryLabel(originalMetadata);
+            int keyIndex = GboardTopRowSwipeKeyLayout.indexForLabel(keyLabel);
+            if (keyIndex < 0) {
+                return originalMetadata;
+            }
+            int keyViewId = support.keyViewId(originalMetadata);
+            if (keyIndex != 19
+                    && !GboardTopRowSwipeKeyLayout.isEnglishQwertyKeyId(keyViewId)) {
+                return originalMetadata;
+            }
             GboardTopRowSwipeSettings.SlotText action =
                     GboardCustomKeyboardProfileStore.actionForLabel(view.getContext(), keyLabel);
             if (action == null || action.isJavaScript) {

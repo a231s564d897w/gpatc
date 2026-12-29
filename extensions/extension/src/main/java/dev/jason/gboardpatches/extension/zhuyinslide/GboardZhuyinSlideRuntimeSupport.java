@@ -24,6 +24,7 @@ final class GboardZhuyinSlideRuntimeSupport {
 
     private final Method softKeyBindMethod;
     private final Field softKeyMetadataField;
+    private final Field keyViewIdField;
     private final Field softKeyBindingTokenField;
     private final Field pointerCurrentOwnerField;
     private final Field actionDefsField;
@@ -66,6 +67,7 @@ final class GboardZhuyinSlideRuntimeSupport {
 
         softKeyBindMethod = softKeyViewClass.getDeclaredMethod("s", actionSetClass, long.class);
         softKeyMetadataField = softKeyViewClass.getDeclaredField("e");
+        keyViewIdField = actionSetClass.getDeclaredField("d");
         softKeyBindingTokenField = softKeyViewClass.getDeclaredField("f");
         pointerCurrentOwnerField = pointerTrackerClass.getDeclaredField("n");
         actionDefsField = actionSetClass.getDeclaredField("f");
@@ -99,6 +101,7 @@ final class GboardZhuyinSlideRuntimeSupport {
         setAccessible(
                 softKeyBindMethod,
                 softKeyMetadataField,
+                keyViewIdField,
                 softKeyBindingTokenField,
                 pointerCurrentOwnerField,
                 actionDefsField,
@@ -132,6 +135,10 @@ final class GboardZhuyinSlideRuntimeSupport {
 
     Object currentMetadata(Object softKeyView) throws ReflectiveOperationException {
         return softKeyView == null ? null : softKeyMetadataField.get(softKeyView);
+    }
+
+    int keyViewId(Object metadata) throws ReflectiveOperationException {
+        return metadata == null ? 0 : keyViewIdField.getInt(metadata);
     }
 
     boolean rebindSoftKey(Object softKeyView, Object metadata)
