@@ -40,6 +40,23 @@ public final class GboardCustomKeyboardProfileStoreTest {
                         * GboardTopRowSwipeKeyLayout.ACTION_COUNT);
     }
 
+    @Test
+    public void cyclesThroughProfilesThenReturnsToStockKeyboard() {
+        List<GboardTopRowSwipeSettings.ActionGroup> groups = List.of(
+                new GboardTopRowSwipeSettings.ActionGroup("work", "Work"),
+                new GboardTopRowSwipeSettings.ActionGroup("code", "Code"));
+
+        assertEquals("work", GboardCustomKeyboardProfileStore.nextProfileId(groups, ""));
+        assertEquals("code", GboardCustomKeyboardProfileStore.nextProfileId(groups, "work"));
+        assertEquals("", GboardCustomKeyboardProfileStore.nextProfileId(groups, "code"));
+        assertEquals("work", GboardCustomKeyboardProfileStore.nextProfileId(groups, "stale"));
+    }
+
+    @Test
+    public void emptyProfileListResolvesToStockKeyboard() {
+        assertEquals("", GboardCustomKeyboardProfileStore.nextProfileId(List.of(), "work"));
+    }
+
     private static List<SlotText> actions(int count, boolean script, boolean emptyCommit) {
         List<SlotText> result = new ArrayList<>();
         for (int index = 0; index < count; index++) {

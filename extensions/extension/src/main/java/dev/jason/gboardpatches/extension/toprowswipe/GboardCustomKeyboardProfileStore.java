@@ -74,9 +74,7 @@ public final class GboardCustomKeyboardProfileStore {
             }
         }
 
-        int nextIndex = currentIndex + 1;
-        String nextId = nextIndex >= 0 && nextIndex < profiles.size()
-                ? profiles.get(nextIndex).id : "";
+        String nextId = nextProfileId(profiles, currentId);
         preferences.edit().putString(PREF_KEY_ACTIVE_GROUP_ID, nextId).apply();
         return nextId;
     }
@@ -169,6 +167,23 @@ public final class GboardCustomKeyboardProfileStore {
             }
         }
         return result;
+    }
+
+    static String nextProfileId(List<ActionGroup> profiles, String currentId) {
+        if (profiles == null || profiles.isEmpty()) {
+            return "";
+        }
+        int currentIndex = -1;
+        for (int index = 0; index < profiles.size(); index++) {
+            ActionGroup group = profiles.get(index);
+            if (group != null && group.id.equals(currentId)) {
+                currentIndex = index;
+                break;
+            }
+        }
+        int nextIndex = currentIndex + 1;
+        return nextIndex >= 0 && nextIndex < profiles.size()
+                ? profiles.get(nextIndex).id : "";
     }
 
     static boolean isCompleteKeyboardProfile(List<SlotText> actions) {

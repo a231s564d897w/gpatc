@@ -47,7 +47,7 @@ public final class GboardTopRowSwipeKeyLayoutTest {
         assertEquals(-1, GboardTopRowSwipeKeyLayout.columnForActionIndex(25));
         assertEquals(0, GboardTopRowSwipeKeyLayout.indexForLabel("Q"));
         assertEquals(19, GboardTopRowSwipeKeyLayout.indexForLabel("Ñ"));
-        assertEquals(0, GboardTopRowSwipeKeyLayout.indexForLabel("q\\nQ"));
+        assertEquals(0, GboardTopRowSwipeKeyLayout.indexForLabel("q\nQ"));
         assertEquals(-1, GboardTopRowSwipeKeyLayout.indexForLabel("Shift"));
     }
 }

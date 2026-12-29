@@ -57,7 +57,7 @@ final class GboardTopRowSwipeSlotRows {
         String activeProfile = GboardCustomKeyboardProfileStore.activeProfileName(context);
         String profileSummary = profileCount == 0
                 ? "No keyboard profiles yet. Create a group with at least 25 plain-text actions " +
-                        "in Manage Actions. Order: Q-P, A-L + Ñ, X-N."
+                        "in Manage Actions. The first 25 map in order: Q-P, A-L + Ñ, X-N."
                 : profileCount + " profile" + (profileCount == 1 ? "" : "s") + " ready. " +
                         "Active: " + (activeProfile.isEmpty() ? "Stock keyboard" : activeProfile) +
                         ". The toolbar button cycles through profiles and then restores Gboard.";
