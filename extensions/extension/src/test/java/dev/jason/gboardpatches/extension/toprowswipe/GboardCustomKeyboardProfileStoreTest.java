@@ -66,9 +66,11 @@ public final class GboardCustomKeyboardProfileStoreTest {
         for (int groupIndex = 0;
                 groupIndex < GboardTopRowSwipeSettings.MAX_GROUP_COUNT;
                 groupIndex++) {
-            String groupId = "keyboard_" + groupIndex;
-            groups.add(new GboardTopRowSwipeSettings.ActionGroup(
-                    groupId, "Keyboard " + groupIndex));
+            String groupId = groupIndex == 0
+                    ? GboardTopRowSwipeSettings.DEFAULT_GROUP_ID
+                    : "keyboard_" + groupIndex;
+            String groupName = groupIndex == 0 ? "" : "Keyboard " + groupIndex;
+            groups.add(new GboardTopRowSwipeSettings.ActionGroup(groupId, groupName));
             for (int keyIndex = 0;
                     keyIndex < GboardTopRowSwipeKeyLayout.ACTION_COUNT;
                     keyIndex++) {
@@ -97,7 +99,7 @@ public final class GboardCustomKeyboardProfileStoreTest {
                 GboardTopRowSwipeSettings.MAX_GROUP_COUNT
                         * GboardTopRowSwipeKeyLayout.ACTION_COUNT,
                 parsed.size());
-        assertEquals("keyboard_0_key_0", parsed.get(0).id);
+        assertEquals("default_key_0", parsed.get(0).id);
         assertEquals("keyboard_11_key_24", parsed.get(parsed.size() - 1).id);
     }
 
