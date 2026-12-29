@@ -1,0 +1,78 @@
+name: Build Morphe .mpp
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  build-mpp:
+    name: Package .mpp only
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GITHUB_ACTOR: ${{ github.repository_owner }}
+      GITHUB_TOKEN: ${{ secrets.MORPHE_PACKAGES_TOKEN || github.token }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Java
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Cache Gradle
+        uses: burrunan/gradle-cache-action@v3
+
+      - name: Make Gradle wrapper executable
+        run: chmod +x ./gradlew
+
+      - name: Build Morphe package (tests disabled)
+        shell: bash
+        run: |
+          cat > "$RUNNER_TEMP/disable-tests.init.gradle" <<'EOF'
+          allprojects {
+              tasks.withType(org.gradle.api.tasks.testing.Test).configureEach {
+                  enabled = false
+              }
+          }
+          EOF
+
+          ./gradlew --no-daemon \
+            --init-script "$RUNNER_TEMP/disable-tests.init.gradle" \
+            :patches:buildAndroid
+
+      - name: Verify generated .mpp
+        id: package
+        shell: bash
+        run: |
+          version="$(awk -F= '/^[[:space:]]*version[[:space:]]*=/ { gsub(/[[:space:]]/, "", $2); print $2; exit }' gradle.properties)"
+          if [[ -z "$version" ]]; then
+            echo "Could not read the project version from gradle.properties." >&2
+            exit 1
+          fi
+
+          package_path="patches/build/libs/patches-${version}.mpp"
+          if [[ ! -s "$package_path" ]]; then
+            echo "Morphe package was not generated at: $package_path" >&2
+            echo "Available .mpp files:" >&2
+            find patches/build -type f -name '*.mpp' -print 2>/dev/null || true
+            exit 1
+          fi
+
+          echo "path=$package_path" >> "$GITHUB_OUTPUT"
+          echo "Built package: $package_path"
+          ls -lh "$package_path"
+
+      - name: Upload .mpp artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: gboard-patches-mpp-${{ github.run_number }}
+          path: ${{ steps.package.outputs.path }}
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
