@@ -28,13 +28,21 @@ jobs:
       - name: Cache Gradle
         uses: burrunan/gradle-cache-action@v3
 
+      - name: Validate release ref
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF" != refs/tags/v* ]]; then
+            echo "Release must run from a v* tag (received $GITHUB_REF)." >&2
+            exit 1
+          fi
+
       - name: Make Gradle wrapper executable
         run: chmod +x ./gradlew
 
       - name: Build
         env:
           GITHUB_ACTOR: ${{ github.repository_owner }}
-          GITHUB_TOKEN: ${{ secrets.MORPHE_PACKAGES_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.MORPHE_PACKAGES_TOKEN || github.token }}
         run: ./gradlew :patches:buildAndroid generatePatchesList
 
       - name: Validate synced release metadata
