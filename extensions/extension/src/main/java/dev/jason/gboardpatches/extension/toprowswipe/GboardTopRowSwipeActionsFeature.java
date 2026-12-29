@@ -35,8 +35,8 @@ import dev.jason.gboardpatches.extension.toprowswipe.GboardTopRowSwipeSlotAction
 import dev.jason.gboardpatches.extension.toprowswipe.GboardTopRowSwipeSlotActions.ShowSlotEditorAction;
 
 /**
- * Dedicated second-level settings screen for managing Custom Top Row groups and actions.
- * Keeps the main Custom Top Row settings screen compact while letting users filter actions
+ * Dedicated second-level settings screen for managing Snippets & Scripts groups and actions.
+ * Keeps the main snippets settings screen compact while letting users filter actions
  * by group, add/edit/delete actions inside a group, and reorder groups or per-group actions.
  */
 public final class GboardTopRowSwipeActionsFeature
@@ -65,9 +65,10 @@ public final class GboardTopRowSwipeActionsFeature
 
     @Override
     public boolean isAvailable(Context context) {
-        return GboardPatchesFeatureAvailability.hasFeature(
+        return GboardPatchesFeatureAvailability.hasAnyFeature(
                 context,
-                GboardPatchesFeatureAvailability.FEATURE_TOP_ROW_SWIPE);
+                GboardPatchesFeatureAvailability.FEATURE_TOP_ROW_SWIPE,
+                GboardPatchesFeatureAvailability.FEATURE_CUSTOM_KEYBOARD);
     }
 
     public String getSelectedGroupId() {
@@ -164,10 +165,13 @@ public final class GboardTopRowSwipeActionsFeature
                             entry.globalIndex);
                     if (customKeyboardProfile
                             && localIndex < GboardTopRowSwipeKeyLayout.ACTION_COUNT) {
-                        String keyLabel = GboardTopRowSwipeKeyLayout
-                                .labelAt(localIndex)
-                                .toUpperCase(Locale.ROOT);
-                        title = "[" + keyLabel + "] " + title;
+                        String storedLabel = groupActions.size()
+                                == GboardTopRowSwipeKeyLayout.LEGACY_ACTION_COUNT
+                                ? GboardTopRowSwipeKeyLayout.legacyLabelAt(localIndex)
+                                : GboardTopRowSwipeKeyLayout.labelAt(localIndex);
+                        if (storedLabel != null) {
+                            title = "[" + storedLabel.toUpperCase(Locale.ROOT) + "] " + title;
+                        }
                     }
                     actionRows.add(new GboardPatchesSettingsContract.CommandRow(
                             title,

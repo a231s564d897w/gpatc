@@ -10,7 +10,7 @@ import java.util.List;
 import dev.jason.gboardpatches.extension.toprowswipe.GboardTopRowSwipeSettings.ActionGroup;
 import dev.jason.gboardpatches.extension.toprowswipe.GboardTopRowSwipeSettings.SlotText;
 
-/** Treats Snippets & Scripts groups containing 25 text actions as custom keyboard profiles. */
+/** Treats 27-action groups, plus legacy 25-action groups, as custom keyboard profiles. */
 public final class GboardCustomKeyboardProfileStore {
     private static final String PREF_KEY_ACTIVE_GROUP_ID =
             GboardTopRowSwipeSettings.PREF_PREFIX + "active_keyboard_group_id";
@@ -111,6 +111,11 @@ public final class GboardCustomKeyboardProfileStore {
         }
 
         List<ProfileAction> actions = cachedActionsForGroup(preferences, activeGroupId);
+        if (actions.size() == GboardTopRowSwipeKeyLayout.LEGACY_ACTION_COUNT) {
+            int legacyIndex = GboardTopRowSwipeKeyLayout.legacyActionIndexForLabel(keyLabel);
+            return legacyIndex >= 0 && legacyIndex < actions.size()
+                    ? actions.get(legacyIndex) : null;
+        }
         return actions.size() > actionIndex ? actions.get(actionIndex) : null;
     }
 
@@ -212,10 +217,14 @@ public final class GboardCustomKeyboardProfileStore {
     }
 
     static boolean isCompleteKeyboardProfile(List<SlotText> actions) {
-        if (actions == null || actions.size() < GboardTopRowSwipeKeyLayout.ACTION_COUNT) {
+        if (actions == null) {
             return false;
         }
-        for (int index = 0; index < GboardTopRowSwipeKeyLayout.ACTION_COUNT; index++) {
+        int requiredCount = requiredProfileActionCount(actions.size());
+        if (requiredCount < 0) {
+            return false;
+        }
+        for (int index = 0; index < requiredCount; index++) {
             if (!isValidKeyboardAction(actions.get(index))) {
                 return false;
             }
@@ -224,16 +233,28 @@ public final class GboardCustomKeyboardProfileStore {
     }
 
     private static boolean isCompleteKeyboardProfileEntries(List<ProfileAction> actions) {
-        if (actions == null || actions.size() < GboardTopRowSwipeKeyLayout.ACTION_COUNT) {
+        if (actions == null) {
             return false;
         }
-        for (int index = 0; index < GboardTopRowSwipeKeyLayout.ACTION_COUNT; index++) {
+        int requiredCount = requiredProfileActionCount(actions.size());
+        if (requiredCount < 0) {
+            return false;
+        }
+        for (int index = 0; index < requiredCount; index++) {
             ProfileAction entry = actions.get(index);
             if (entry == null || !isValidKeyboardAction(entry.action)) {
                 return false;
             }
         }
         return true;
+    }
+
+    private static int requiredProfileActionCount(int actionCount) {
+        if (actionCount == GboardTopRowSwipeKeyLayout.LEGACY_ACTION_COUNT) {
+            return GboardTopRowSwipeKeyLayout.LEGACY_ACTION_COUNT;
+        }
+        return actionCount >= GboardTopRowSwipeKeyLayout.ACTION_COUNT
+                ? GboardTopRowSwipeKeyLayout.ACTION_COUNT : -1;
     }
 
     private static boolean isValidKeyboardAction(SlotText action) {

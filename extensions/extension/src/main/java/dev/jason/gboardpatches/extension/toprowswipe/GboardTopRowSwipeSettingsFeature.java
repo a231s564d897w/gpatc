@@ -29,12 +29,12 @@ public class GboardTopRowSwipeSettingsFeature
 
     @Override
     public String getEntryTitle() {
-        return entryStrings.entryTitle;
+        return "Snippets & Scripts";
     }
 
     @Override
     public String getEntrySummary() {
-        return entryStrings.entrySummary;
+        return "Manage saved text snippets and JavaScript scripts available from the toolbar panel.";
     }
 
     @Override

@@ -91,6 +91,7 @@ import dev.jason.gboardpatches.patches.gboard.features.swipedismiss.gboardSwipeD
 import dev.jason.gboardpatches.patches.gboard.features.swipedismiss.gboardSwipeDismissFeatureMarkerPatch
 import dev.jason.gboardpatches.patches.gboard.features.toprowswipe.gboardTopRowPanelLifecyclePatch
 import dev.jason.gboardpatches.patches.gboard.features.toprowswipe.gboardTopRowSwipeFeatureMarkerPatch
+import dev.jason.gboardpatches.patches.gboard.features.toprowswipe.gboardCustomKeyboardFeatureMarkerPatch
 import dev.jason.gboardpatches.patches.gboard.features.toprowswipe.gboardTopRowCustomKeyboardSoftKeyPatch
 import dev.jason.gboardpatches.patches.gboard.features.toprowswipe.gboardTopRowCustomKeyboardGesturePatch
 import dev.jason.gboardpatches.patches.gboard.features.secondtoolbar.gboardSecondToolbarFeatureMarkerPatch
@@ -572,8 +573,8 @@ val gboardCustomSymbolsPatch = gboardPublicResourcePatch(
 val gboardCustomTopRowSwipePatch = gboardPublicResourcePatch(
     featureId = "swipeable_custom_top_row",
     name = "Snippets & Scripts",
-    description = "透過工具列懸浮面板管理文字片段與 JavaScript，並以 25 個文字動作組成可切換鍵盤\n" +
-        "Manage snippets and JavaScript in the toolbar panel, and use 25-action groups as switchable custom keyboard profiles.",
+    description = "透過工具列懸浮面板管理文字片段與 JavaScript 腳本。\n" +
+        "Manage text snippets and JavaScript scripts in the toolbar floating panel.",
     default = true
 ) {
     compatibleWith(COMPATIBILITY_GBOARD)
@@ -581,6 +582,22 @@ val gboardCustomTopRowSwipePatch = gboardPublicResourcePatch(
     dependsOn(
         gboardPatchesSettingsPatch,
         gboardTopRowSwipeFeatureMarkerPatch,
+        gboardTopRowPanelLifecyclePatch,
+        gboardAccessPointContributionsPatch,
+    )
+}
+
+@Suppress("unused")
+val gboardCustomKeyboardPatch = resourcePatch(
+    name = "Custom Keyboard",
+    description = "獨立啟用完整的 27 鍵拉丁 QWERTY 鍵盤設定檔，並可從工具列切換設定檔或返回 Gboard 原始鍵盤。\n" +
+        "Enable full 27-key Latin QWERTY keyboard profiles independently, with a toolbar switch to cycle profiles and return to stock Gboard.",
+    default = true,
+) {
+    compatibleWith(COMPATIBILITY_GBOARD)
+    dependsOn(
+        gboardPatchesSettingsPatch,
+        gboardCustomKeyboardFeatureMarkerPatch,
         gboardTopRowPanelLifecyclePatch,
         gboardTopRowCustomKeyboardSoftKeyPatch,
         gboardTopRowCustomKeyboardGesturePatch,
@@ -964,6 +981,7 @@ object GboardPublishedPatchCatalog {
         gboardZhuyinQuickTraditionalSimplifiedTogglePatch,
         gboardCustomSymbolsPatch,
         gboardCustomTopRowSwipePatch,
+        gboardCustomKeyboardPatch,
         gboardSecondToolbarRowPatch,
         gboardBackupRestorePatch,
         gboardDeveloperOptionsPatch,

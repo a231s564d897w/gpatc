@@ -53,19 +53,6 @@ final class GboardTopRowSwipeSlotRows {
                 enabled,
                 () -> GboardPatchesSettingsContract.openFeature(host, targetFeature)));
 
-        int profileCount = GboardCustomKeyboardProfileStore.profileCount(context);
-        String profileSummary = profileCount == 0
-                ? "No keyboard profiles yet. Create a group with at least 25 text or JavaScript actions " +
-                        "in Manage Actions. The first 25 map in order: Q-P, A-L + Ñ, X-N."
-                : profileCount + " profile" + (profileCount == 1 ? "" : "s") +
-                        " ready. The toolbar button cycles through them in group order, then " +
-                        "restores Gboard's stock keyboard.";
-        generalRows.add(new GboardPatchesSettingsContract.NavigationRow(
-                "Custom Keyboard Profiles",
-                profileSummary,
-                Integer.toString(profileCount),
-                enabled,
-                () -> GboardPatchesSettingsContract.openFeature(host, targetFeature)));
         return generalRows;
     }
 

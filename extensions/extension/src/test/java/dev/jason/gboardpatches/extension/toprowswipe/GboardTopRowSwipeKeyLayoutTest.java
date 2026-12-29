@@ -8,27 +8,45 @@ import org.junit.Test;
 
 public final class GboardTopRowSwipeKeyLayoutTest {
     @Test
-    public void mapsAllTwentyFiveLatinKeysInStableOrder() {
+    public void mapsAllTwentySevenLatinKeysInPhysicalRowOrder() {
         String[] expected = {
                 "q", "w", "e", "r", "t", "y", "u", "i", "o", "p",
                 "a", "s", "d", "f", "g", "h", "j", "k", "l", "ñ",
-                "x", "c", "v", "b", "n"
+                "z", "x", "c", "v", "b", "n", "m"
         };
-        assertEquals(25, GboardTopRowSwipeKeyLayout.ACTION_COUNT);
+        assertEquals(27, GboardTopRowSwipeKeyLayout.ACTION_COUNT);
         for (int i = 0; i < expected.length; i++) {
             assertEquals(i, GboardTopRowSwipeKeyLayout.indexForLabel(expected[i]));
             assertEquals(expected[i], GboardTopRowSwipeKeyLayout.labelAt(i));
         }
+        assertEquals(20, GboardTopRowSwipeKeyLayout.indexForLabel("z"));
+        assertEquals(26, GboardTopRowSwipeKeyLayout.indexForLabel("m"));
     }
 
     @Test
-    public void ignoresUnmappedKeysAndInvalidIndices() {
-        assertEquals(-1, GboardTopRowSwipeKeyLayout.indexForLabel("z"));
-        assertEquals(-1, GboardTopRowSwipeKeyLayout.indexForLabel("m"));
+    public void retainsLegacyTwentyFiveActionMapping() {
+        assertEquals(25, GboardTopRowSwipeKeyLayout.LEGACY_ACTION_COUNT);
+        assertEquals(20, GboardTopRowSwipeKeyLayout.legacyActionIndexForLabel("x"));
+        assertEquals(24, GboardTopRowSwipeKeyLayout.legacyActionIndexForLabel("n"));
+        assertEquals(-1, GboardTopRowSwipeKeyLayout.legacyActionIndexForLabel("z"));
+        assertEquals(-1, GboardTopRowSwipeKeyLayout.legacyActionIndexForLabel("m"));
+        assertEquals("x", GboardTopRowSwipeKeyLayout.legacyLabelAt(20));
+        assertEquals("n", GboardTopRowSwipeKeyLayout.legacyLabelAt(24));
+        assertEquals(null, GboardTopRowSwipeKeyLayout.legacyLabelAt(25));
+    }
+
+    @Test
+    public void ignoresUnmappedLabelsAndInvalidIndices() {
         assertEquals(-1, GboardTopRowSwipeKeyLayout.indexForLabel(null));
         assertEquals(-1, GboardTopRowSwipeKeyLayout.indexForLabel("ab"));
         assertEquals(null, GboardTopRowSwipeKeyLayout.labelAt(-1));
-        assertEquals(null, GboardTopRowSwipeKeyLayout.labelAt(25));
+        assertEquals(null, GboardTopRowSwipeKeyLayout.labelAt(27));
+        assertEquals(-1, GboardTopRowSwipeKeyLayout.rowForActionIndex(-1));
+        assertEquals(-1, GboardTopRowSwipeKeyLayout.columnForActionIndex(27));
+        assertEquals(0, GboardTopRowSwipeKeyLayout.indexForLabel("Q"));
+        assertEquals(19, GboardTopRowSwipeKeyLayout.indexForLabel("Ñ"));
+        assertEquals(0, GboardTopRowSwipeKeyLayout.indexForLabel("q\nQ"));
+        assertEquals(-1, GboardTopRowSwipeKeyLayout.indexForLabel("Shift"));
     }
 
     @Test
@@ -40,7 +58,7 @@ public final class GboardTopRowSwipeKeyLayoutTest {
     }
 
     @Test
-    public void mapsTheThreeKeyboardRowsWithoutSwipeSemantics() {
+    public void mapsRowsAndColumnsWithoutSwipeSemantics() {
         for (int i = 0; i < 10; i++) {
             assertEquals(0, GboardTopRowSwipeKeyLayout.rowForActionIndex(i));
             assertEquals(i, GboardTopRowSwipeKeyLayout.columnForActionIndex(i));
@@ -49,15 +67,9 @@ public final class GboardTopRowSwipeKeyLayoutTest {
             assertEquals(1, GboardTopRowSwipeKeyLayout.rowForActionIndex(i));
             assertEquals(i - 10, GboardTopRowSwipeKeyLayout.columnForActionIndex(i));
         }
-        for (int i = 20; i < 25; i++) {
+        for (int i = 20; i < 27; i++) {
             assertEquals(2, GboardTopRowSwipeKeyLayout.rowForActionIndex(i));
             assertEquals(i - 20, GboardTopRowSwipeKeyLayout.columnForActionIndex(i));
         }
-        assertEquals(-1, GboardTopRowSwipeKeyLayout.rowForActionIndex(-1));
-        assertEquals(-1, GboardTopRowSwipeKeyLayout.columnForActionIndex(25));
-        assertEquals(0, GboardTopRowSwipeKeyLayout.indexForLabel("Q"));
-        assertEquals(19, GboardTopRowSwipeKeyLayout.indexForLabel("Ñ"));
-        assertEquals(0, GboardTopRowSwipeKeyLayout.indexForLabel("q\nQ"));
-        assertEquals(-1, GboardTopRowSwipeKeyLayout.indexForLabel("Shift"));
     }
 }

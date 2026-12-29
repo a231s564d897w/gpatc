@@ -4,6 +4,7 @@ import app.morphe.patcher.patch.Patch
 import dev.jason.gboardpatches.patches.gboard.features.secondtoolbar.gboardSecondToolbarFeatureMarkerPatch
 import dev.jason.gboardpatches.patches.gboard.features.secondtoolbar.gboardSecondToolbarLifecyclePatch
 import dev.jason.gboardpatches.patches.gboard.features.toprowswipe.gboardTopRowPanelLifecyclePatch
+import dev.jason.gboardpatches.patches.gboard.features.toprowswipe.gboardCustomKeyboardFeatureMarkerPatch
 import dev.jason.gboardpatches.patches.gboard.features.toprowswipe.gboardTopRowCustomKeyboardSoftKeyPatch
 import dev.jason.gboardpatches.patches.gboard.features.toprowswipe.gboardTopRowCustomKeyboardGesturePatch
 import dev.jason.gboardpatches.patches.gboard.features.toprowswipe.gboardTopRowSwipeFeatureMarkerPatch
@@ -11,6 +12,7 @@ import dev.jason.gboardpatches.patches.gboard.shared.accesspoint.gboardAccessPoi
 import dev.jason.gboardpatches.patches.gboard.shared.generated.GboardTargetAdmission
 import dev.jason.gboardpatches.patches.gboard.shared.runtimeabi.RuntimeCallId
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -25,8 +27,8 @@ class GboardSnippetsAndSecondToolbarPatchContractTest {
         assertTrue(patch.default)
         assertTrue(patch.dependencies.contains(gboardTopRowSwipeFeatureMarkerPatch))
         assertTrue(patch.dependencies.contains(gboardTopRowPanelLifecyclePatch))
-        assertTrue(patch.dependencies.contains(gboardTopRowCustomKeyboardSoftKeyPatch))
-        assertTrue(patch.dependencies.contains(gboardTopRowCustomKeyboardGesturePatch))
+        assertFalse(patch.dependencies.contains(gboardTopRowCustomKeyboardSoftKeyPatch))
+        assertFalse(patch.dependencies.contains(gboardTopRowCustomKeyboardGesturePatch))
         assertTrue(patch.dependencies.contains(gboardAccessPointContributionsPatch))
         assertNoPublicDependency(patch)
         assertEquals(
@@ -34,6 +36,22 @@ class GboardSnippetsAndSecondToolbarPatchContractTest {
             GboardTargetAdmission.admittedContributionIdsByFeature["swipeable_custom_top_row"],
         )
         assertTrue(RuntimeCallId.entries.none { call -> call.name.startsWith("TOP_ROW_SWIPE_") })
+    }
+
+    @Test
+    fun `custom keyboard is independently selectable from snippets and scripts`() {
+        val patch = GboardPublishedPatchCatalog.morpheRegistrations.single {
+            it.name == "Custom Keyboard"
+        }
+        assertSame(gboardCustomKeyboardPatch, patch)
+        assertTrue(patch.default)
+        assertTrue(patch.dependencies.contains(gboardCustomKeyboardFeatureMarkerPatch))
+        assertTrue(patch.dependencies.contains(gboardTopRowPanelLifecyclePatch))
+        assertTrue(patch.dependencies.contains(gboardTopRowCustomKeyboardSoftKeyPatch))
+        assertTrue(patch.dependencies.contains(gboardTopRowCustomKeyboardGesturePatch))
+        assertTrue(patch.dependencies.contains(gboardAccessPointContributionsPatch))
+        assertFalse(patch.dependencies.contains(gboardTopRowSwipeFeatureMarkerPatch))
+        assertNoPublicDependency(patch)
     }
 
     @Test

@@ -43,6 +43,8 @@ public final class GboardPatchesFeatureAvailability {
             "dev.jason.gboardpatches.feature.ai_writing_tools";
     public static final String FEATURE_TOP_ROW_SWIPE =
             "dev.jason.gboardpatches.feature.top_row_swipe";
+    public static final String FEATURE_CUSTOM_KEYBOARD =
+            "dev.jason.gboardpatches.feature.custom_keyboard";
     public static final String FEATURE_DEVELOPER_OPTIONS =
             "dev.jason.gboardpatches.feature.developer_options";
     public static final String FEATURE_BACKUP_RESTORE =

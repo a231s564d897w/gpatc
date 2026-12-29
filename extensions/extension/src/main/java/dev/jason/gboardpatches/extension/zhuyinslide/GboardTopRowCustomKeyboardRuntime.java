@@ -23,7 +23,7 @@ import dev.jason.gboardpatches.extension.toprowswipe.GboardTopRowFloatingPanelRu
 import dev.jason.gboardpatches.extension.toprowswipe.GboardTopRowSwipeSettings;
 import dev.jason.gboardpatches.extension.toprowswipe.GboardTopRowSwipeKeyLayout;
 
-/** Applies the selected 25-key Latin profile to Gboard's matching SoftKey views. */
+/** Applies the selected 27-key Latin profile to Gboard's matching SoftKey views. */
 public final class GboardTopRowCustomKeyboardRuntime {
     private static final String TAG = "GboardPatches";
     private static final String SOFT_KEY_VIEW_CLASS =

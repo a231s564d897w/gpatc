@@ -55,12 +55,13 @@ public final class GboardAccessPointContributionsRuntime {
             logFailure("Editing buttons catalog contribution failed", failure);
         }
         try {
-            if (hasFeature(context, GboardPatchesFeatureAvailability.FEATURE_TOP_ROW_SWIPE)) {
+            if (hasFeature(context, GboardPatchesFeatureAvailability.FEATURE_TOP_ROW_SWIPE)
+                    || hasFeature(context, GboardPatchesFeatureAvailability.FEATURE_CUSTOM_KEYBOARD)) {
                 result = GboardTopRowPanelAccessPointContribution.INSTANCE
                         .extendOrderCatalog(context, result);
             }
         } catch (Throwable failure) {
-            logFailure("Snippets & Scripts catalog contribution failed", failure);
+            logFailure("Snippets & Scripts / Custom Keyboard catalog contribution failed", failure);
         }
         try {
             if (hasFeature(context, GboardPatchesFeatureAvailability.FEATURE_SECOND_TOOLBAR)) {
@@ -114,7 +115,7 @@ public final class GboardAccessPointContributionsRuntime {
                 GboardTopRowPanelAccessPointContribution.INSTANCE.register(controller, context);
             }
         } catch (Throwable failure) {
-            logFailure("Snippets & Scripts controller contribution failed", failure);
+            logFailure("Snippets & Scripts / Custom Keyboard controller contribution failed", failure);
         }
         try {
             if (hasFeature(context, GboardPatchesFeatureAvailability.FEATURE_SECOND_TOOLBAR)) {

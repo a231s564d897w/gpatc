@@ -16,6 +16,7 @@ import java.util.List;
 
 import dev.jason.gboardpatches.extension.R;
 import dev.jason.gboardpatches.extension.settings.GboardSettingsText;
+import dev.jason.gboardpatches.extension.settings.GboardPatchesFeatureAvailability;
 import dev.jason.gboardpatches.extension.zhuyinslide.GboardTopRowCustomKeyboardRuntime;
 
 /** Draggable tools-menu Access Point that opens the floating snippets & scripts panel. */
@@ -35,29 +36,25 @@ public final class GboardTopRowPanelAccessPointContribution {
 
     public Object extendOrderCatalog(Context context, Object original) {
         try {
-            if (!(original instanceof Collection<?> stock)) {
-                return original;
-            }
+            if (!(original instanceof Collection<?> stock)) return original;
+            boolean customKeyboardEnabled = GboardPatchesFeatureAvailability.hasFeature(
+                    context, GboardPatchesFeatureAvailability.FEATURE_CUSTOM_KEYBOARD);
             GboardTopRowSwipeSettings.RuntimeSettings snapshot =
                     GboardTopRowPanelRuntime.readActiveRuntimeSettings(context);
-            if (snapshot == null) {
-                return original;
-            }
+            if (snapshot == null && !customKeyboardEnabled) return original;
             List<String> result = copyStrings(stock);
             boolean changed = false;
-            if (snapshot.toolbarPanelEnabled && !result.contains(TOKEN)) {
+            if (snapshot != null && snapshot.toolbarPanelEnabled && !result.contains(TOKEN)) {
                 result.add(TOKEN);
                 changed = true;
             }
-            if (!result.contains(KEYBOARD_SWITCHER_TOKEN)) {
+            if (customKeyboardEnabled && !result.contains(KEYBOARD_SWITCHER_TOKEN)) {
                 result.add(KEYBOARD_SWITCHER_TOKEN);
                 changed = true;
             }
-            if (snapshot.actions != null) {
+            if (snapshot != null && snapshot.actions != null) {
                 for (GboardTopRowSwipeSettings.SlotText action : snapshot.actions) {
-                    if (action == null || !action.showInToolbar) {
-                        continue;
-                    }
+                    if (action == null || !action.showInToolbar) continue;
                     String actionToken = GboardSnippetToolbarIcons.actionTokenForId(action.id);
                     if (actionToken != null && !result.contains(actionToken)) {
                         result.add(actionToken);
@@ -65,9 +62,7 @@ public final class GboardTopRowPanelAccessPointContribution {
                     }
                 }
             }
-            if (!changed) {
-                return original;
-            }
+            if (!changed) return original;
             prepare(context.getClassLoader());
             Class<?> catalog = Class.forName("xaf", false, original.getClass().getClassLoader());
             Method copy = catalog.getDeclaredMethod("n", Collection.class);
@@ -86,17 +81,15 @@ public final class GboardTopRowPanelAccessPointContribution {
     }
 
     public void register(Object controller, Context context) throws Throwable {
-        if (controller == null || context == null) {
-            return;
-        }
+        if (controller == null || context == null) return;
+        boolean customKeyboardEnabled = GboardPatchesFeatureAvailability.hasFeature(
+                context, GboardPatchesFeatureAvailability.FEATURE_CUSTOM_KEYBOARD);
         GboardTopRowSwipeSettings.RuntimeSettings snapshot =
                 GboardTopRowPanelRuntime.readActiveRuntimeSettings(context);
-        if (snapshot == null) {
-            return;
-        }
+        if (snapshot == null && !customKeyboardEnabled) return;
         prepare(controller.getClass().getClassLoader());
         Handles activeHandles = handles;
-        if (snapshot.toolbarPanelEnabled) {
+        if (snapshot != null && snapshot.toolbarPanelEnabled) {
             try {
                 Icon icon = GboardTopRowPanelIcon.createIcon(context);
                 if (icon != null) {
@@ -105,59 +98,35 @@ public final class GboardTopRowPanelAccessPointContribution {
                     String pinLabel = pinLabel(context);
                     String settingsLabel = settingsLabel(context);
                     String undoLabel = undoLabel(context);
-                    activeHandles.register(
-                            controller,
-                            TOKEN,
-                            icon,
-                            label,
-                            new TogglePanelAction(context, label, closeLabel, pinLabel,
-                                    settingsLabel, undoLabel));
+                    activeHandles.register(controller,TOKEN,icon,label,
+                            new TogglePanelAction(context,label,closeLabel,pinLabel,settingsLabel,undoLabel));
                 }
             } catch (Throwable ignored) {
                 // Isolate main panel registration failure from pinned action registrations.
             }
         }
-        try {
-            Icon icon = GboardCustomKeyboardSwitchIcon.createIcon(context);
-            if (icon != null) {
-                activeHandles.register(
-                        controller,
-                        KEYBOARD_SWITCHER_TOKEN,
-                        icon,
-                        KEYBOARD_SWITCHER_LABEL,
-                        new CycleCustomKeyboardAction(context));
+        if (customKeyboardEnabled) {
+            try {
+                Icon icon = GboardCustomKeyboardSwitchIcon.createIcon(context);
+                if (icon != null) activeHandles.register(controller,KEYBOARD_SWITCHER_TOKEN,icon,
+                        KEYBOARD_SWITCHER_LABEL,new CycleCustomKeyboardAction(context));
+            } catch (Throwable ignored) {
+                // A failed profile switcher must not block Snippets & Scripts registration.
             }
-        } catch (Throwable ignored) {
-            // A failed profile switcher must not block Snippets & Scripts registration.
         }
-        if (snapshot.actions != null) {
+        if (snapshot != null && snapshot.actions != null) {
             for (GboardTopRowSwipeSettings.SlotText action : snapshot.actions) {
-                if (action == null || !action.showInToolbar) {
-                    continue;
-                }
+                if (action == null || !action.showInToolbar) continue;
                 try {
                     String actionToken = GboardSnippetToolbarIcons.actionTokenForId(action.id);
-                    if (actionToken == null) {
-                        continue;
-                    }
-                    Icon actionIcon = GboardSnippetToolbarIcons.createIcon(
-                            context,
-                            action.toolbarIcon,
-                            action.toolbarLabel,
-                            action.displayText,
-                            action.isJavaScript);
-                    if (actionIcon == null) {
-                        continue;
-                    }
+                    if (actionToken == null) continue;
+                    Icon actionIcon = GboardSnippetToolbarIcons.createIcon(context,action.toolbarIcon,
+                            action.toolbarLabel,action.displayText,action.isJavaScript);
+                    if (actionIcon == null) continue;
                     String displayLabel = action.displayText != null && !action.displayText.isBlank()
-                            ? action.displayText.trim()
-                            : action.id;
-                    activeHandles.register(
-                            controller,
-                            actionToken,
-                            actionIcon,
-                            displayLabel,
-                            new ExecutePinnedAction(context, action.id));
+                            ? action.displayText.trim() : action.id;
+                    activeHandles.register(controller,actionToken,actionIcon,displayLabel,
+                            new ExecutePinnedAction(context,action.id));
                 } catch (Throwable ignored) {
                     // One failing pinned action must not block remaining toolbar actions.
                 }

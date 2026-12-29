@@ -13,25 +13,31 @@ import dev.jason.gboardpatches.extension.toprowswipe.GboardTopRowSwipeSettings.S
 
 public final class GboardCustomKeyboardProfileStoreTest {
     @Test
-    public void acceptsProfilesWithTwentyFivePlainTextActions() {
+    public void acceptsLegacyAndNewCompletePlainTextProfiles() {
         assertTrue(GboardCustomKeyboardProfileStore.isCompleteKeyboardProfile(
                 actions(25, false, false)));
+        assertTrue(GboardCustomKeyboardProfileStore.isCompleteKeyboardProfile(
+                actions(27, false, false)));
         assertTrue(GboardCustomKeyboardProfileStore.isCompleteKeyboardProfile(
                 actions(30, false, false)));
     }
 
     @Test
-    public void rejectsProfilesWithFewerThanTwentyFiveActions() {
+    public void rejectsIncompleteTwentyFourAndTwentySixActionProfiles() {
         assertFalse(GboardCustomKeyboardProfileStore.isCompleteKeyboardProfile(
                 actions(24, false, false)));
+        assertFalse(GboardCustomKeyboardProfileStore.isCompleteKeyboardProfile(
+                actions(26, false, false)));
     }
 
     @Test
     public void acceptsCompleteJavaScriptProfilesWithoutPlainTextCommitValues() {
         assertTrue(GboardCustomKeyboardProfileStore.isCompleteKeyboardProfile(
                 scriptActions(25, false)));
+        assertTrue(GboardCustomKeyboardProfileStore.isCompleteKeyboardProfile(
+                scriptActions(27, false)));
         assertFalse(GboardCustomKeyboardProfileStore.isCompleteKeyboardProfile(
-                scriptActions(25, true)));
+                scriptActions(27, true)));
     }
 
     @Test
@@ -106,7 +112,7 @@ public final class GboardCustomKeyboardProfileStoreTest {
                         * GboardTopRowSwipeKeyLayout.ACTION_COUNT,
                 parsed.size());
         assertEquals("default_key_0", parsed.get(0).id);
-        assertEquals("keyboard_11_key_24", parsed.get(parsed.size() - 1).id);
+        assertEquals("keyboard_11_key_26", parsed.get(parsed.size() - 1).id);
     }
 
     @Test
@@ -150,6 +156,7 @@ public final class GboardCustomKeyboardProfileStoreTest {
 
         assertEquals("callout fragment 0 ", parsed.get(0).commitText);
         assertEquals("callout fragment 24 ", parsed.get(24).commitText);
+        assertEquals("callout fragment 26 ", parsed.get(26).commitText);
         assertTrue(GboardCustomKeyboardProfileStore.isCompleteKeyboardProfile(parsed));
     }
 

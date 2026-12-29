@@ -1,18 +1,19 @@
 package dev.jason.gboardpatches.extension.toprowswipe;
 
 /**
- * Fixed 25-key Latin QWERTY layout used by switchable custom keyboard profiles.
+ * Fixed 27-key Latin QWERTY layout used by switchable custom keyboard profiles.
  *
- * Indices are stable and correspond to the configured action order:
- * Q-P (0-9), A-L plus Ñ (10-19), and X-N (20-24).
+ * New profiles follow physical keyboard row order: Q-P (0-9), A-Ñ (10-19),
+ * and Z-M (20-26). Legacy 25-action profiles keep their original X-N mapping.
  */
 public final class GboardTopRowSwipeKeyLayout {
-    public static final int ACTION_COUNT = 25;
+    public static final int ACTION_COUNT = 27;
+    public static final int LEGACY_ACTION_COUNT = 25;
 
     private static final String[] LABELS = {
             "q", "w", "e", "r", "t", "y", "u", "i", "o", "p",
             "a", "s", "d", "f", "g", "h", "j", "k", "l", "ñ",
-            "x", "c", "v", "b", "n"
+            "z", "x", "c", "v", "b", "n", "m"
     };
 
     private GboardTopRowSwipeKeyLayout() {
@@ -43,6 +44,21 @@ public final class GboardTopRowSwipeKeyLayout {
     /** Returns the canonical lowercase label, or null for an invalid index. */
     public static String labelAt(int actionIndex) {
         return actionIndex >= 0 && actionIndex < LABELS.length ? LABELS[actionIndex] : null;
+    }
+
+    /** Maps a new-layout label to its unchanged slot in a legacy 25-action profile. */
+    public static int legacyActionIndexForLabel(String label) {
+        int actionIndex = indexForLabel(label);
+        if (actionIndex < 0) return -1;
+        if (actionIndex < 20) return actionIndex;
+        if (actionIndex >= 21 && actionIndex <= 25) return actionIndex - 1;
+        return -1;
+    }
+
+    /** Returns the original physical label stored at a legacy profile action index. */
+    public static String legacyLabelAt(int actionIndex) {
+        if (actionIndex < 0 || actionIndex >= LEGACY_ACTION_COUNT) return null;
+        return LABELS[actionIndex < 20 ? actionIndex : actionIndex + 1];
     }
 
     /**
