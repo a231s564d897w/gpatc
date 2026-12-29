@@ -1,9 +1,9 @@
 package dev.jason.gboardpatches.extension.toprowswipe;
 
 /**
- * Fixed 25-key Latin QWERTY action layout for the restored Swipeable Top Row.
+ * Fixed 25-key Latin QWERTY layout used by switchable custom keyboard profiles.
  *
- * Indices are stable and correspond to the action list:
+ * Indices are stable and correspond to the configured action order:
  * Q-P (0-9), A-L plus Ñ (10-19), and X-N (20-24).
  */
 public final class GboardTopRowSwipeKeyLayout {
@@ -34,8 +34,13 @@ public final class GboardTopRowSwipeKeyLayout {
         return actionIndex >= 0 && actionIndex < LABELS.length ? LABELS[actionIndex] : null;
     }
 
-    /** Horizontal stock/custom page toggling is limited to Q-P. */
-    public static boolean isSwipeToggleKey(int actionIndex) {
-        return actionIndex >= 0 && actionIndex < 10;
+    /** Returns the mapped keyboard row, or -1 for an invalid action index. */
+    public static int rowForActionIndex(int actionIndex) {
+        return actionIndex >= 0 && actionIndex < ACTION_COUNT ? actionIndex / 10 : -1;
+    }
+
+    /** Returns the mapped keyboard column, or -1 for an invalid action index. */
+    public static int columnForActionIndex(int actionIndex) {
+        return actionIndex >= 0 && actionIndex < ACTION_COUNT ? actionIndex % 10 : -1;
     }
 }

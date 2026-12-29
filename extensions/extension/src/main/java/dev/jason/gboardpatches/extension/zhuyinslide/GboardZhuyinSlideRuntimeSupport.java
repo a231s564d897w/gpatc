@@ -24,6 +24,7 @@ final class GboardZhuyinSlideRuntimeSupport {
 
     private final Method softKeyBindMethod;
     private final Field softKeyMetadataField;
+    private final Field softKeyBindingTokenField;
     private final Field pointerCurrentOwnerField;
     private final Field actionDefsField;
     private final Field keyLabelTextsField;
@@ -64,6 +65,7 @@ final class GboardZhuyinSlideRuntimeSupport {
 
         softKeyBindMethod = softKeyViewClass.getDeclaredMethod("s", actionSetClass, long.class);
         softKeyMetadataField = softKeyViewClass.getDeclaredField("e");
+        softKeyBindingTokenField = softKeyViewClass.getDeclaredField("f");
         pointerCurrentOwnerField = pointerTrackerClass.getDeclaredField("n");
         actionDefsField = actionSetClass.getDeclaredField("f");
         keyLabelTextsField = actionSetClass.getDeclaredField("g");
@@ -94,6 +96,7 @@ final class GboardZhuyinSlideRuntimeSupport {
         setAccessible(
                 softKeyBindMethod,
                 softKeyMetadataField,
+                softKeyBindingTokenField,
                 pointerCurrentOwnerField,
                 actionDefsField,
                 keyLabelTextsField,
@@ -125,6 +128,32 @@ final class GboardZhuyinSlideRuntimeSupport {
 
     Object currentMetadata(Object softKeyView) throws ReflectiveOperationException {
         return softKeyView == null ? null : softKeyMetadataField.get(softKeyView);
+    }
+
+    boolean rebindSoftKey(Object softKeyView, Object metadata)
+            throws ReflectiveOperationException {
+        if (softKeyView == null || metadata == null) {
+            return false;
+        }
+        long token = softKeyBindingTokenField.getLong(softKeyView);
+        Object result = softKeyBindMethod.invoke(softKeyView, metadata, Long.valueOf(token));
+        return Boolean.TRUE.equals(result);
+    }
+
+    String primaryLabel(Object metadata) throws ReflectiveOperationException {
+        if (metadata == null) {
+            return null;
+        }
+        Object labelsObject = keyLabelTextsField.get(metadata);
+        if (!(labelsObject instanceof List<?> labels)) {
+            return null;
+        }
+        for (Object label : labels) {
+            if (label != null && !label.toString().trim().isEmpty()) {
+                return label.toString();
+            }
+        }
+        return null;
     }
 
     boolean hasCurrentOwner(Object tracker) throws ReflectiveOperationException {
@@ -223,6 +252,21 @@ final class GboardZhuyinSlideRuntimeSupport {
         return buildMetadataMethod.invoke(builder);
     }
 
+    Object buildPressTextMetadata(Object metadata, String displayLabel, String commitText)
+            throws ReflectiveOperationException {
+        if (metadata == null || commitText == null || commitText.isEmpty()) {
+            return metadata;
+        }
+        Object builder = metadataBuilderConstructor.newInstance();
+        copyMetadataMethod.invoke(builder, metadata);
+        putActionMethod.invoke(builder, buildPlainTextAction(
+                pressActionType,
+                commitText,
+                displayLabel != null && !displayLabel.trim().isEmpty()
+                        ? displayLabel : commitText));
+        return buildMetadataMethod.invoke(builder);
+    }
+
     Object resolveGestureAction(Object tracker, float x, float y)
             throws ReflectiveOperationException {
         Object currentAction = currentActionMethod.invoke(tracker);
@@ -240,9 +284,15 @@ final class GboardZhuyinSlideRuntimeSupport {
 
     private Object buildPlainTextAction(Object actionType, String text)
             throws ReflectiveOperationException {
+        return buildPlainTextAction(actionType, text, text);
+    }
+
+    private Object buildPlainTextAction(Object actionType, String text, String displayLabel)
+            throws ReflectiveOperationException {
         Object builder = actionBuilderConstructor.newInstance();
         actionBuilderTypeField.set(builder, actionType);
-        setPopupLabelsMethod.invoke(builder, (Object) new String[] {text});
+        setPopupLabelsMethod.invoke(
+                builder, (Object) new String[] {displayLabel != null ? displayLabel : text});
         setSingleActionMethod.invoke(
                 builder, Integer.valueOf(PLAIN_TEXT_KEYCODE), commitIntention, text);
         return buildActionMethod.invoke(builder);

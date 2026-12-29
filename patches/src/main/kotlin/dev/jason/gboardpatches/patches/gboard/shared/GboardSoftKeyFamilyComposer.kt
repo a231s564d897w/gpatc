@@ -84,6 +84,13 @@ internal enum class GboardSoftKeyFamilyFeature(
             RuntimeCallId.ADD_SYMBOLS_SOFT_KEY_RUNTIME_PATCH_SOFT_KEY_METADATA,
         ),
     ),
+    CUSTOM_KEYBOARD(
+        beforeOrder = 800,
+        afterOrder = null,
+        beforeRuntimeCalls = listOf(
+            RuntimeCallId.CUSTOM_KEYBOARD_RUNTIME_PATCH_INCOMING_SOFT_KEY_METADATA,
+        ),
+    ),
     ZHUYIN_BOTTOM_ROW(
         beforeOrder = null,
         afterOrder = 300,
@@ -338,6 +345,7 @@ internal fun GboardSoftKeyFamilyFeature.beforeDelegate(): String = when (this) {
     GboardSoftKeyFamilyFeature.HIDE_LONG_PRESS_ACCENTS,
     GboardSoftKeyFamilyFeature.ZHUYIN_SLIDE,
     GboardSoftKeyFamilyFeature.CUSTOM_SYMBOLS,
+    GboardSoftKeyFamilyFeature.CUSTOM_KEYBOARD,
     -> metadataTransformDelegate(beforeRuntimeCalls.single(), "p0, p1")
     GboardSoftKeyFamilyFeature.LONG_PRESS_QUICK_ACTIONS ->
         metadataTransformDelegate(beforeRuntimeCalls.single(), "p1, p0")

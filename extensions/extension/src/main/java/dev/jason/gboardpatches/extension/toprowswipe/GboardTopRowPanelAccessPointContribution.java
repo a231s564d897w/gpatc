@@ -16,10 +16,13 @@ import java.util.List;
 
 import dev.jason.gboardpatches.extension.R;
 import dev.jason.gboardpatches.extension.settings.GboardSettingsText;
+import dev.jason.gboardpatches.extension.zhuyinslide.GboardTopRowCustomKeyboardRuntime;
 
 /** Draggable tools-menu Access Point that opens the floating snippets & scripts panel. */
 public final class GboardTopRowPanelAccessPointContribution {
     public static final String TOKEN = "custom_top_row_panel";
+    public static final String KEYBOARD_SWITCHER_TOKEN = "custom_keyboard_switcher";
+    static final String KEYBOARD_SWITCHER_LABEL = "Custom Keyboard";
     static final String ENGLISH_LABEL = "Snippets & Scripts";
     static final String ENGLISH_CLOSE = "Close";
     public static final GboardTopRowPanelAccessPointContribution INSTANCE =
@@ -44,6 +47,11 @@ public final class GboardTopRowPanelAccessPointContribution {
             boolean changed = false;
             if (snapshot.toolbarPanelEnabled && !result.contains(TOKEN)) {
                 result.add(TOKEN);
+                changed = true;
+            }
+            if (GboardCustomKeyboardProfileStore.hasProfiles(context)
+                    && !result.contains(KEYBOARD_SWITCHER_TOKEN)) {
+                result.add(KEYBOARD_SWITCHER_TOKEN);
                 changed = true;
             }
             if (snapshot.actions != null) {
@@ -108,6 +116,21 @@ public final class GboardTopRowPanelAccessPointContribution {
                 }
             } catch (Throwable ignored) {
                 // Isolate main panel registration failure from pinned action registrations.
+            }
+        }
+        if (GboardCustomKeyboardProfileStore.hasProfiles(context)) {
+            try {
+                Icon icon = GboardTopRowPanelIcon.createIcon(context);
+                if (icon != null) {
+                    activeHandles.register(
+                            controller,
+                            KEYBOARD_SWITCHER_TOKEN,
+                            icon,
+                            KEYBOARD_SWITCHER_LABEL,
+                            new CycleCustomKeyboardAction(context));
+                }
+            } catch (Throwable ignored) {
+                // A failed profile switcher must not block Snippets & Scripts registration.
             }
         }
         if (snapshot.actions != null) {
@@ -239,6 +262,29 @@ public final class GboardTopRowPanelAccessPointContribution {
                         pinDescription,
                         settingsDescription,
                         undoDescription);
+            } catch (Throwable ignored) {
+                // Synthetic Access Point callbacks must never throw into Gboard.
+            }
+        }
+    }
+
+    private static final class CycleCustomKeyboardAction implements Runnable {
+        private final WeakReference<Context> contextReference;
+
+        private CycleCustomKeyboardAction(Context context) {
+            Context stable = context != null && context.getApplicationContext() != null
+                    ? context.getApplicationContext() : context;
+            this.contextReference = new WeakReference<>(stable);
+        }
+
+        @Override
+        public void run() {
+            try {
+                Context context = contextReference.get();
+                if (context == null) {
+                    context = GboardTopRowFloatingPanelRuntime.activeInputMethodService();
+                }
+                GboardTopRowCustomKeyboardRuntime.advanceActiveProfile(context);
             } catch (Throwable ignored) {
                 // Synthetic Access Point callbacks must never throw into Gboard.
             }

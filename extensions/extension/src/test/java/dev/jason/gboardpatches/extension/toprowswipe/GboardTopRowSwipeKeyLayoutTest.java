@@ -1,8 +1,6 @@
 package dev.jason.gboardpatches.extension.toprowswipe;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
@@ -32,12 +30,20 @@ public final class GboardTopRowSwipeKeyLayoutTest {
     }
 
     @Test
-    public void onlyTopRowKeysToggleBetweenStockAndCustomPages() {
+    public void mapsTheThreeKeyboardRowsWithoutSwipeSemantics() {
         for (int i = 0; i < 10; i++) {
-            assertTrue(GboardTopRowSwipeKeyLayout.isSwipeToggleKey(i));
+            assertEquals(0, GboardTopRowSwipeKeyLayout.rowForActionIndex(i));
+            assertEquals(i, GboardTopRowSwipeKeyLayout.columnForActionIndex(i));
         }
-        for (int i = 10; i < 25; i++) {
-            assertFalse(GboardTopRowSwipeKeyLayout.isSwipeToggleKey(i));
+        for (int i = 10; i < 20; i++) {
+            assertEquals(1, GboardTopRowSwipeKeyLayout.rowForActionIndex(i));
+            assertEquals(i - 10, GboardTopRowSwipeKeyLayout.columnForActionIndex(i));
         }
+        for (int i = 20; i < 25; i++) {
+            assertEquals(2, GboardTopRowSwipeKeyLayout.rowForActionIndex(i));
+            assertEquals(i - 20, GboardTopRowSwipeKeyLayout.columnForActionIndex(i));
+        }
+        assertEquals(-1, GboardTopRowSwipeKeyLayout.rowForActionIndex(-1));
+        assertEquals(-1, GboardTopRowSwipeKeyLayout.columnForActionIndex(25));
     }
 }

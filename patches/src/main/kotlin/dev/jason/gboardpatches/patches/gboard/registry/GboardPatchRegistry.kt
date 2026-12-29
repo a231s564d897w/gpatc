@@ -91,6 +91,7 @@ import dev.jason.gboardpatches.patches.gboard.features.swipedismiss.gboardSwipeD
 import dev.jason.gboardpatches.patches.gboard.features.swipedismiss.gboardSwipeDismissFeatureMarkerPatch
 import dev.jason.gboardpatches.patches.gboard.features.toprowswipe.gboardTopRowPanelLifecyclePatch
 import dev.jason.gboardpatches.patches.gboard.features.toprowswipe.gboardTopRowSwipeFeatureMarkerPatch
+import dev.jason.gboardpatches.patches.gboard.features.toprowswipe.gboardTopRowCustomKeyboardSoftKeyPatch
 import dev.jason.gboardpatches.patches.gboard.features.secondtoolbar.gboardSecondToolbarFeatureMarkerPatch
 import dev.jason.gboardpatches.patches.gboard.features.secondtoolbar.gboardSecondToolbarLifecyclePatch
 import dev.jason.gboardpatches.patches.gboard.features.writingtools.gboardAiWritingToolsFeatureMarkerPatch
@@ -570,8 +571,8 @@ val gboardCustomSymbolsPatch = gboardPublicResourcePatch(
 val gboardCustomTopRowSwipePatch = gboardPublicResourcePatch(
     featureId = "swipeable_custom_top_row",
     name = "Snippets & Scripts",
-    description = "透過工具列懸浮面板輸入常用文字片段或執行 JavaScript 腳本\n" +
-        "Insert saved text snippets or run JavaScript scripts from the toolbar floating panel.",
+    description = "透過工具列懸浮面板管理文字片段與 JavaScript，並以 25 個文字動作組成可切換鍵盤\n" +
+        "Manage snippets and JavaScript in the toolbar panel, and use 25-action groups as switchable custom keyboard profiles.",
     default = true
 ) {
     compatibleWith(COMPATIBILITY_GBOARD)
@@ -580,6 +581,7 @@ val gboardCustomTopRowSwipePatch = gboardPublicResourcePatch(
         gboardPatchesSettingsPatch,
         gboardTopRowSwipeFeatureMarkerPatch,
         gboardTopRowPanelLifecyclePatch,
+        gboardTopRowCustomKeyboardSoftKeyPatch,
         gboardAccessPointContributionsPatch,
     )
 }

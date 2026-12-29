@@ -26,6 +26,7 @@ internal enum class RuntimeCallId(internal val encodedAbi: String) {
     CURSOR_TRACKPAD_RUNTIME_APPLY_RESOURCE_BOOLEAN_PREFERENCE("Ldev/jason/gboardpatches/extension/cursortrackpad/GboardCursorTrackpadRuntime;->applyResourceBooleanPreference(IZ)Z"),
     EDITING_ACCESS_POINTS_START("Ldev/jason/gboardpatches/extension/editingaccesspoints/GboardEditingAccessPointsRuntime;->start(Ljava/lang/Object;)V"),
     EDITING_ACCESS_POINTS_END("Ldev/jason/gboardpatches/extension/editingaccesspoints/GboardEditingAccessPointsRuntime;->end()V"),
+    CUSTOM_KEYBOARD_RUNTIME_PATCH_INCOMING_SOFT_KEY_METADATA("Ldev/jason/gboardpatches/extension/zhuyinslide/GboardTopRowCustomKeyboardRuntime;->patchIncomingSoftKeyMetadata(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;"),
     TOP_ROW_PANEL_START("Ldev/jason/gboardpatches/extension/toprowswipe/GboardTopRowPanelRuntime;->start(Ljava/lang/Object;)V"),
     TOP_ROW_PANEL_END("Ldev/jason/gboardpatches/extension/toprowswipe/GboardTopRowPanelRuntime;->end()V"),
     SECOND_TOOLBAR_START("Ldev/jason/gboardpatches/extension/secondtoolbar/GboardSecondToolbarLifecycleRuntime;->start(Ljava/lang/Object;)V"),
