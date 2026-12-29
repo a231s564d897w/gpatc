@@ -17,7 +17,17 @@ public final class GboardCustomKeyboardProfileStore {
     private static final Object CACHE_LOCK = new Object();
     private static SharedPreferences observedPreferences;
     private static String cachedProfileGroupId;
-    private static List<SlotText> cachedProfileActions;
+    private static List<ProfileAction> cachedProfileActions;
+
+    public static final class ProfileAction {
+        public final SlotText action;
+        public final int globalIndex;
+
+        ProfileAction(SlotText action, int globalIndex) {
+            this.action = action;
+            this.globalIndex = globalIndex;
+        }
+    }
 
     private static final SharedPreferences.OnSharedPreferenceChangeListener CACHE_INVALIDATOR =
             (preferences, key) -> {
@@ -81,6 +91,12 @@ public final class GboardCustomKeyboardProfileStore {
 
     /** Resolves the configured action for a physical QWERTY key in the active profile. */
     public static SlotText actionForLabel(Context context, String keyLabel) {
+        ProfileAction entry = profileActionForLabel(context, keyLabel);
+        return entry != null ? entry.action : null;
+    }
+
+    /** Resolves a profile action and its index in the shared Snippets & Scripts action store. */
+    public static ProfileAction profileActionForLabel(Context context, String keyLabel) {
         int actionIndex = GboardTopRowSwipeKeyLayout.indexForLabel(keyLabel);
         if (actionIndex < 0 || context == null) {
             return null;
@@ -94,7 +110,7 @@ public final class GboardCustomKeyboardProfileStore {
             return null;
         }
 
-        List<SlotText> actions = cachedActionsForGroup(preferences, activeGroupId);
+        List<ProfileAction> actions = cachedActionsForGroup(preferences, activeGroupId);
         return actions.size() > actionIndex ? actions.get(actionIndex) : null;
     }
 
@@ -114,7 +130,7 @@ public final class GboardCustomKeyboardProfileStore {
         }
     }
 
-    private static List<SlotText> cachedActionsForGroup(
+    private static List<ProfileAction> cachedActionsForGroup(
             SharedPreferences preferences, String groupId) {
         synchronized (CACHE_LOCK) {
             if (observedPreferences != preferences) {
@@ -130,13 +146,15 @@ public final class GboardCustomKeyboardProfileStore {
                 return cachedProfileActions;
             }
 
-            List<SlotText> groupActions = new ArrayList<>();
-            for (SlotText action : GboardTopRowSwipeSettingsStore.readActions(preferences)) {
+            List<ProfileAction> groupActions = new ArrayList<>();
+            List<SlotText> allActions = GboardTopRowSwipeSettingsStore.readActions(preferences);
+            for (int globalIndex = 0; globalIndex < allActions.size(); globalIndex++) {
+                SlotText action = allActions.get(globalIndex);
                 if (action != null && groupId.equals(action.groupId)) {
-                    groupActions.add(action);
+                    groupActions.add(new ProfileAction(action, globalIndex));
                 }
             }
-            if (!isCompleteKeyboardProfile(groupActions)) {
+            if (!isCompleteKeyboardProfileEntries(groupActions)) {
                 groupActions.clear();
             }
             cachedProfileGroupId = groupId;
@@ -198,13 +216,34 @@ public final class GboardCustomKeyboardProfileStore {
             return false;
         }
         for (int index = 0; index < GboardTopRowSwipeKeyLayout.ACTION_COUNT; index++) {
-            SlotText action = actions.get(index);
-            if (action == null || action.isJavaScript
-                    || action.displayText == null || action.displayText.trim().isEmpty()
-                    || action.commitText == null || action.commitText.trim().isEmpty()) {
+            if (!isValidKeyboardAction(actions.get(index))) {
                 return false;
             }
         }
         return true;
+    }
+
+    private static boolean isCompleteKeyboardProfileEntries(List<ProfileAction> actions) {
+        if (actions == null || actions.size() < GboardTopRowSwipeKeyLayout.ACTION_COUNT) {
+            return false;
+        }
+        for (int index = 0; index < GboardTopRowSwipeKeyLayout.ACTION_COUNT; index++) {
+            ProfileAction entry = actions.get(index);
+            if (entry == null || !isValidKeyboardAction(entry.action)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean isValidKeyboardAction(SlotText action) {
+        if (action == null || action.displayText == null || action.displayText.trim().isEmpty()) {
+            return false;
+        }
+        if (action.isJavaScript) {
+            return action.scriptText != null && !action.scriptText.trim().isEmpty()
+                    && action.timeoutMs > 0;
+        }
+        return action.commitText != null && !action.commitText.trim().isEmpty();
     }
 }

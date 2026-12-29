@@ -9,12 +9,16 @@ import android.view.ViewGroup;
 import android.view.Window;
 import android.widget.Toast;
 
+import java.lang.ref.Reference;
+import java.lang.ref.ReferenceQueue;
 import java.lang.ref.WeakReference;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.WeakHashMap;
 
 import dev.jason.gboardpatches.extension.toprowswipe.GboardCustomKeyboardProfileStore;
+import dev.jason.gboardpatches.extension.toprowswipe.GboardQuickJsFeature;
 import dev.jason.gboardpatches.extension.toprowswipe.GboardTopRowFloatingPanelRuntime;
 import dev.jason.gboardpatches.extension.toprowswipe.GboardTopRowSwipeSettings;
 import dev.jason.gboardpatches.extension.toprowswipe.GboardTopRowSwipeKeyLayout;
@@ -24,11 +28,14 @@ public final class GboardTopRowCustomKeyboardRuntime {
     private static final String TAG = "GboardPatches";
     private static final String SOFT_KEY_VIEW_CLASS =
             "com.google.android.libraries.inputmethod.widgets.SoftKeyView";
+    static final String QUICK_JS_PAYLOAD_PREFIX = "__hc_qjs__:";
 
     private static final Map<ClassLoader, WeakReference<GboardZhuyinSlideRuntimeSupport>>
             SUPPORTS = Collections.synchronizedMap(new WeakHashMap<>());
     private static final Map<View, KeyMetadataState> KEY_METADATA_BY_VIEW =
             Collections.synchronizedMap(new WeakHashMap<>());
+    private static final WeakIdentityMap<GboardQuickJsFeature.QuickJsSlotConfig>
+            QUICK_JS_ACTIONS_BY_METADATA = new WeakIdentityMap<>();
 
     private GboardTopRowCustomKeyboardRuntime() {
     }
@@ -55,15 +62,28 @@ public final class GboardTopRowCustomKeyboardRuntime {
                     && !GboardTopRowSwipeKeyLayout.isEnglishQwertyKeyId(keyViewId)) {
                 return originalMetadata;
             }
-            GboardTopRowSwipeSettings.SlotText action =
-                    GboardCustomKeyboardProfileStore.actionForLabel(view.getContext(), keyLabel);
-            if (action == null || action.isJavaScript) {
+            GboardCustomKeyboardProfileStore.ProfileAction profileAction =
+                    GboardCustomKeyboardProfileStore.profileActionForLabel(
+                            view.getContext(), keyLabel);
+            if (profileAction == null || profileAction.action == null) {
                 return originalMetadata;
             }
+            GboardTopRowSwipeSettings.SlotText action = profileAction.action;
+            String pressPayload = action.isJavaScript
+                    ? QUICK_JS_PAYLOAD_PREFIX : action.commitText;
             Object patched = support.buildPressTextMetadata(
-                    originalMetadata, action.displayText, action.commitText);
+                    originalMetadata, action.displayText, pressPayload);
             if (patched == null || patched == originalMetadata) {
                 return originalMetadata;
+            }
+            if (action.isJavaScript) {
+                QUICK_JS_ACTIONS_BY_METADATA.put(
+                        patched,
+                        new GboardQuickJsFeature.QuickJsSlotConfig(
+                                profileAction.globalIndex,
+                                action.scriptText,
+                                action.timeoutMs,
+                                action.autoUseAllInput));
             }
             GboardZhuyinSlideRuntime.inheritPatchedMetadata(originalMetadata, patched);
             rememberPatchedMetadata(view, originalMetadata, patched);
@@ -83,6 +103,140 @@ public final class GboardTopRowCustomKeyboardRuntime {
         refreshVisibleKeyboard();
         showActiveProfile(context, profileId);
         return profileId;
+    }
+
+    /** Copies a profile's QuickJS action when another metadata patch clones its SoftKeyDef. */
+    public static void inheritPatchedMetadata(Object source, Object target) {
+        if (source == null || target == null || source == target) {
+            return;
+        }
+        GboardQuickJsFeature.QuickJsSlotConfig config =
+                QUICK_JS_ACTIONS_BY_METADATA.get(source);
+        if (config != null) {
+            QUICK_JS_ACTIONS_BY_METADATA.put(target, config);
+        }
+    }
+
+    /** Intercepts the custom-keyboard marker before Gboard can insert it as text. */
+    public static boolean maybeConsumeQuickJsProfilePress(
+            Object gestureDispatcher,
+            Object tracker,
+            Object action,
+            Object actionData,
+            Object keyMetadata) {
+        if (!(action instanceof Enum<?> actionEnum) || !"PRESS".equals(actionEnum.name())) {
+            return false;
+        }
+        if (keyMetadata == null) {
+            return false;
+        }
+        try {
+            ClassLoader loader = gestureDispatcher != null
+                    ? gestureDispatcher.getClass().getClassLoader()
+                    : keyMetadata.getClass().getClassLoader();
+            GboardZhuyinSlideRuntimeSupport support = supportFor(loader);
+            Object pressAction = support.pressAction(keyMetadata);
+            boolean markerPresent =
+                    QUICK_JS_PAYLOAD_PREFIX.equals(support.singlePayload(pressAction));
+            if (!markerPresent && actionData != null) {
+                try {
+                    markerPresent = QUICK_JS_PAYLOAD_PREFIX.equals(
+                            support.singlePayload(actionData));
+                } catch (Throwable ignored) {
+                    // Gboard's action-data wrapper is not always an ActionDef.
+                }
+            }
+            if (!markerPresent) {
+                return false;
+            }
+
+            GboardQuickJsFeature.QuickJsSlotConfig config =
+                    QUICK_JS_ACTIONS_BY_METADATA.get(keyMetadata);
+            if (config == null) {
+                logFailure("Custom keyboard QuickJS marker has no script configuration", null);
+                return true;
+            }
+            InputMethodService service =
+                    GboardTopRowFloatingPanelRuntime.activeInputMethodService();
+            if (service == null) {
+                logFailure("InputMethodService unavailable for custom keyboard QuickJS action", null);
+                return true;
+            }
+            GboardQuickJsFeature.consumePanelScript(service, service, config);
+            return true;
+        } catch (Throwable failure) {
+            logFailure("Failed to dispatch custom keyboard QuickJS action", failure);
+            return QUICK_JS_PAYLOAD_PREFIX.equals(safePressPayload(keyMetadata));
+        }
+    }
+
+    private static String safePressPayload(Object metadata) {
+        try {
+            GboardZhuyinSlideRuntimeSupport support =
+                    supportFor(metadata.getClass().getClassLoader());
+            return support.singlePayload(support.pressAction(metadata));
+        } catch (Throwable ignored) {
+            return "";
+        }
+    }
+
+    private static final class WeakIdentityMap<V> {
+        private final ReferenceQueue<Object> referenceQueue = new ReferenceQueue<>();
+        private final Map<IdentityWeakReference, V> values = new HashMap<>();
+
+        synchronized V get(Object key) {
+            if (key == null) {
+                return null;
+            }
+            purgeQueuedKeys();
+            return values.get(new IdentityWeakReference(key));
+        }
+
+        synchronized void put(Object key, V value) {
+            if (key == null) {
+                return;
+            }
+            purgeQueuedKeys();
+            values.put(new IdentityWeakReference(key, referenceQueue), value);
+        }
+
+        private void purgeQueuedKeys() {
+            Reference<?> queued;
+            while ((queued = referenceQueue.poll()) != null) {
+                values.remove(queued);
+            }
+        }
+    }
+
+    private static final class IdentityWeakReference extends WeakReference<Object> {
+        private final int identityHashCode;
+
+        IdentityWeakReference(Object referent) {
+            super(referent);
+            identityHashCode = System.identityHashCode(referent);
+        }
+
+        IdentityWeakReference(Object referent, ReferenceQueue<Object> queue) {
+            super(referent, queue);
+            identityHashCode = System.identityHashCode(referent);
+        }
+
+        @Override
+        public int hashCode() {
+            return identityHashCode;
+        }
+
+        @Override
+        public boolean equals(Object other) {
+            if (this == other) {
+                return true;
+            }
+            if (!(other instanceof IdentityWeakReference)) {
+                return false;
+            }
+            Object referent = get();
+            return referent != null && referent == ((IdentityWeakReference) other).get();
+        }
     }
 
     private static Object resolveOriginalMetadata(View view, Object metadata) {
@@ -139,7 +293,7 @@ public final class GboardTopRowCustomKeyboardRuntime {
             int profileCount = GboardCustomKeyboardProfileStore.profileCount(context);
             String label;
             if (profileCount == 0) {
-                label = "Create a group with 25 plain-text actions in Snippets & Scripts";
+                label = "Create a group with 25 text or JavaScript actions in Snippets & Scripts";
             } else if (profileId == null || profileId.isEmpty()) {
                 label = "Stock keyboard";
             } else {
