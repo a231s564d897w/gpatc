@@ -104,6 +104,20 @@ public final class GboardCustomKeyboardProfileStoreTest {
     }
 
     @Test
+    public void editorPathPreservesIntentionalWhitespaceInKeyboardCalloutActions() {
+        SlotText edited = GboardTopRowSwipeSettings.resolveEditedSlot(
+                "GOLD",
+                "Enemy Gold has, with an air of inherited entitlement, ",
+                "GOLD",
+                "Enemy Gold has, with an air of inherited entitlement, ",
+                true);
+
+        assertEquals(
+                "Enemy Gold has, with an air of inherited entitlement, ",
+                edited.commitText);
+    }
+
+    @Test
     public void snippetsAndScriptsCodecPreservesPlainTextActionWhitespace() {
         List<GboardTopRowSwipeSettings.ActionGroup> groups = List.of(
                 new GboardTopRowSwipeSettings.ActionGroup("mlbb_keyboard", "MLBB Keyboard"));

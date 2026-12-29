@@ -525,7 +525,7 @@ final class GboardTopRowSwipeSettingsPreviewData {
                 && safeTrim(requestedCommit).equals(safeTrim(oldCommit))) {
             commit = display;
         } else {
-            commit = requestedCommit.trim();
+            commit = requestedCommit;
         }
         return new SlotText(display, commit);
     }
