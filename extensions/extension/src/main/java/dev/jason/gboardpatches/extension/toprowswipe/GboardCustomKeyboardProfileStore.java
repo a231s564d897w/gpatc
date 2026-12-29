@@ -14,6 +14,20 @@ import dev.jason.gboardpatches.extension.toprowswipe.GboardTopRowSwipeSettings.S
 public final class GboardCustomKeyboardProfileStore {
     private static final String PREF_KEY_ACTIVE_GROUP_ID =
             GboardTopRowSwipeSettings.PREF_PREFIX + "active_keyboard_group_id";
+    private static final Object CACHE_LOCK = new Object();
+    private static SharedPreferences observedPreferences;
+    private static String cachedProfileGroupId;
+    private static List<SlotText> cachedProfileActions;
+
+    private static final SharedPreferences.OnSharedPreferenceChangeListener CACHE_INVALIDATOR =
+            (preferences, key) -> {
+                synchronized (CACHE_LOCK) {
+                    if (preferences == observedPreferences) {
+                        cachedProfileGroupId = null;
+                        cachedProfileActions = null;
+                    }
+                }
+            };
 
     private GboardCustomKeyboardProfileStore() {
     }
@@ -61,18 +75,56 @@ public final class GboardCustomKeyboardProfileStore {
     /** Resolves the configured action for a physical QWERTY key in the active profile. */
     public static SlotText actionForLabel(Context context, String keyLabel) {
         int actionIndex = GboardTopRowSwipeKeyLayout.indexForLabel(keyLabel);
-        if (actionIndex < 0) {
+        if (actionIndex < 0 || context == null) {
             return null;
         }
-        String activeGroupId = activeProfileId(context);
-        if (activeGroupId.isEmpty()) {
+        SharedPreferences preferences = GboardTopRowSwipeSettingsStore.preferences(context);
+        if (preferences == null) {
             return null;
         }
-        List<SlotText> actions = actionsForGroup(context, activeGroupId);
-        if (!isCompleteKeyboardProfile(actions) || actionIndex >= actions.size()) {
+        GboardTopRowSwipeSettingsStore.ensureDefaults(preferences);
+        String activeGroupId = preferences.getString(PREF_KEY_ACTIVE_GROUP_ID, "");
+        if (activeGroupId == null || activeGroupId.isEmpty()) {
             return null;
         }
-        return actions.get(actionIndex);
+
+        List<SlotText> actions = cachedActionsForGroup(preferences, activeGroupId);
+        return actions.size() > actionIndex ? actions.get(actionIndex) : null;
+    }
+
+    /**
+     * SoftKey binding runs once per key view. Cache the selected group's ordered actions so
+     * parsing the full Snippets & Scripts JSON does not happen for every individual key.
+     */
+    private static List<SlotText> cachedActionsForGroup(
+            SharedPreferences preferences, String groupId) {
+        synchronized (CACHE_LOCK) {
+            if (observedPreferences != preferences) {
+                if (observedPreferences != null) {
+                    observedPreferences.unregisterOnSharedPreferenceChangeListener(CACHE_INVALIDATOR);
+                }
+                observedPreferences = preferences;
+                observedPreferences.registerOnSharedPreferenceChangeListener(CACHE_INVALIDATOR);
+                cachedProfileGroupId = null;
+                cachedProfileActions = null;
+            }
+            if (groupId.equals(cachedProfileGroupId) && cachedProfileActions != null) {
+                return cachedProfileActions;
+            }
+
+            List<SlotText> groupActions = new ArrayList<>();
+            for (SlotText action : GboardTopRowSwipeSettingsStore.readActions(preferences)) {
+                if (action != null && groupId.equals(action.groupId)) {
+                    groupActions.add(action);
+                }
+            }
+            if (!isCompleteKeyboardProfile(groupActions)) {
+                groupActions.clear();
+            }
+            cachedProfileGroupId = groupId;
+            cachedProfileActions = Collections.unmodifiableList(groupActions);
+            return cachedProfileActions;
+        }
     }
 
     private static List<ActionGroup> availableProfiles(Context context) {
@@ -97,20 +149,6 @@ public final class GboardCustomKeyboardProfileStore {
             }
             if (isCompleteKeyboardProfile(groupActions)) {
                 result.add(group);
-            }
-        }
-        return result;
-    }
-
-    private static List<SlotText> actionsForGroup(Context context, String groupId) {
-        List<SlotText> result = new ArrayList<>();
-        List<SlotText> actions = GboardTopRowSwipeSettings.readActions(context);
-        if (actions == null) {
-            return result;
-        }
-        for (SlotText action : actions) {
-            if (action != null && groupId.equals(action.groupId)) {
-                result.add(action);
             }
         }
         return result;
