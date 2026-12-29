@@ -32,7 +32,11 @@ public final class GboardZhuyinSlideRuntimeSourceTest {
         assertTrue(source.contains("keyViewIdField.getInt(metadata)"));
         assertTrue(source.contains("\"y\", int[].class, List.class"));
         assertTrue(source.contains("setKeyLabelTextsMethod.invoke(builder, ids.clone(), updatedLabels)"));
-        assertEquals(1, source.split("String primaryLabel(Object metadata)").length - 1);
+        String primaryLabelDeclaration = "String primaryLabel(Object metadata)";
+        assertTrue(source.contains(primaryLabelDeclaration));
+        assertEquals(
+                source.indexOf(primaryLabelDeclaration),
+                source.lastIndexOf(primaryLabelDeclaration));
         assertTrue(source.contains("actionSetClass.getDeclaredMethod(\"a\", actionTypeClass)"));
         assertTrue(source.contains("actionSetClass.getDeclaredMethod(\"b\", actionTypeClass)"));
         assertTrue(source.contains("pointerTrackerClass.getDeclaredField(\"n\")"));
@@ -47,6 +51,24 @@ public final class GboardZhuyinSlideRuntimeSourceTest {
         }) {
             assertFalse("Found stale target name " + stale, source.contains("\"" + stale + "\""));
         }
+    }
+
+    @Test
+    public void customKeyboardPatchOnlyTargetsMappedLatinQwertyKeysAndNtilde()
+            throws Exception {
+        String source = readSource("GboardTopRowCustomKeyboardRuntime.java");
+        String method = methodBody(
+                source,
+                "public static Object patchIncomingSoftKeyMetadata(",
+                "public static String advanceActiveProfile(");
+
+        int keyIndex = method.indexOf("int keyIndex");
+        int keyIdGuard = method.indexOf("isEnglishQwertyKeyId(keyViewId)");
+        int actionLookup = method.indexOf("actionForLabel(view.getContext(), keyLabel)");
+        assertTrue(keyIndex >= 0);
+        assertTrue(method.contains("if (keyIndex != 19"));
+        assertTrue(keyIdGuard > keyIndex);
+        assertTrue(actionLookup > keyIdGuard);
     }
 
     @Test
