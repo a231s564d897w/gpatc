@@ -92,6 +92,7 @@ import dev.jason.gboardpatches.patches.gboard.features.swipedismiss.gboardSwipeD
 import dev.jason.gboardpatches.patches.gboard.features.toprowswipe.gboardTopRowPanelLifecyclePatch
 import dev.jason.gboardpatches.patches.gboard.features.toprowswipe.gboardTopRowSwipeFeatureMarkerPatch
 import dev.jason.gboardpatches.patches.gboard.features.toprowswipe.gboardTopRowCustomKeyboardSoftKeyPatch
+import dev.jason.gboardpatches.patches.gboard.features.toprowswipe.gboardTopRowCustomKeyboardGesturePatch
 import dev.jason.gboardpatches.patches.gboard.features.secondtoolbar.gboardSecondToolbarFeatureMarkerPatch
 import dev.jason.gboardpatches.patches.gboard.features.secondtoolbar.gboardSecondToolbarLifecyclePatch
 import dev.jason.gboardpatches.patches.gboard.features.writingtools.gboardAiWritingToolsFeatureMarkerPatch
@@ -582,6 +583,7 @@ val gboardCustomTopRowSwipePatch = gboardPublicResourcePatch(
         gboardTopRowSwipeFeatureMarkerPatch,
         gboardTopRowPanelLifecyclePatch,
         gboardTopRowCustomKeyboardSoftKeyPatch,
+        gboardTopRowCustomKeyboardGesturePatch,
         gboardAccessPointContributionsPatch,
     )
 }

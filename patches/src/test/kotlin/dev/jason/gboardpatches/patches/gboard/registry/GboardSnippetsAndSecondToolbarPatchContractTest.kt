@@ -5,6 +5,7 @@ import dev.jason.gboardpatches.patches.gboard.features.secondtoolbar.gboardSecon
 import dev.jason.gboardpatches.patches.gboard.features.secondtoolbar.gboardSecondToolbarLifecyclePatch
 import dev.jason.gboardpatches.patches.gboard.features.toprowswipe.gboardTopRowPanelLifecyclePatch
 import dev.jason.gboardpatches.patches.gboard.features.toprowswipe.gboardTopRowCustomKeyboardSoftKeyPatch
+import dev.jason.gboardpatches.patches.gboard.features.toprowswipe.gboardTopRowCustomKeyboardGesturePatch
 import dev.jason.gboardpatches.patches.gboard.features.toprowswipe.gboardTopRowSwipeFeatureMarkerPatch
 import dev.jason.gboardpatches.patches.gboard.shared.accesspoint.gboardAccessPointContributionsPatch
 import dev.jason.gboardpatches.patches.gboard.shared.generated.GboardTargetAdmission
@@ -25,6 +26,7 @@ class GboardSnippetsAndSecondToolbarPatchContractTest {
         assertTrue(patch.dependencies.contains(gboardTopRowSwipeFeatureMarkerPatch))
         assertTrue(patch.dependencies.contains(gboardTopRowPanelLifecyclePatch))
         assertTrue(patch.dependencies.contains(gboardTopRowCustomKeyboardSoftKeyPatch))
+        assertTrue(patch.dependencies.contains(gboardTopRowCustomKeyboardGesturePatch))
         assertTrue(patch.dependencies.contains(gboardAccessPointContributionsPatch))
         assertNoPublicDependency(patch)
         assertEquals(

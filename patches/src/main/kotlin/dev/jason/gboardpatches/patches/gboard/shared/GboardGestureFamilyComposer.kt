@@ -21,14 +21,16 @@ import java.util.WeakHashMap
 
 private const val TOGGLE_HELPER_NAME = "jasondevDispatchOrToggle"
 private const val LONG_PRESS_HELPER_NAME = "jasondevDispatchGlobeDrag"
+private const val CUSTOM_KEYBOARD_HELPER_NAME = "jasondevDispatchCustomKeyboardPress"
 private val GESTURE_HELPER_NAMES =
-    setOf(LONG_PRESS_HELPER_NAME, TOGGLE_HELPER_NAME)
+    setOf(LONG_PRESS_HELPER_NAME, CUSTOM_KEYBOARD_HELPER_NAME, TOGGLE_HELPER_NAME)
 private val GESTURE_HELPER_ACCESS_FLAGS = AccessFlags.PRIVATE.value or AccessFlags.FINAL.value
 private val GESTURE_TARGET_ACCESS_FLAGS = AccessFlags.PUBLIC.value or AccessFlags.FINAL.value
 private val GESTURE_STOCK_FIELD_ACCESS_FLAGS = AccessFlags.PUBLIC.value or AccessFlags.FINAL.value
 
 internal enum class GboardGestureFamilyFeature {
     LONG_PRESS_QUICK_ACTIONS,
+    CUSTOM_KEYBOARD_PRESS,
     ZHUYIN_TOGGLE,
 }
 
@@ -48,6 +50,18 @@ private enum class GboardGestureFamilyStage(
         order = 50,
         call = RuntimeCallId.LONG_PRESS_QUICK_ACTIONS_RUNTIME_MAYBE_HANDLE_GLOBE_GESTURE,
         operands = listOf(
+            GestureOperand.Parameter(0),
+            GestureOperand.Parameter(1),
+            GestureOperand.Parameter(2),
+            GestureOperand.Parameter(3),
+        ),
+    ),
+    CUSTOM_KEYBOARD_PRESS(
+        feature = GboardGestureFamilyFeature.CUSTOM_KEYBOARD_PRESS,
+        order = 250,
+        call = RuntimeCallId.CUSTOM_KEYBOARD_RUNTIME_MAYBE_CONSUME_QUICK_JS_PRESS,
+        operands = listOf(
+            GestureOperand.Receiver,
             GestureOperand.Parameter(0),
             GestureOperand.Parameter(1),
             GestureOperand.Parameter(2),
@@ -354,6 +368,13 @@ private fun MutableClass.applySelectedGestureFamily(
     if (GboardGestureFamilyFeature.ZHUYIN_TOGGLE in selected) {
         addGestureHelper(TOGGLE_HELPER_NAME, layout, renderToggleHelperBody(layout))
     }
+    if (GboardGestureFamilyFeature.CUSTOM_KEYBOARD_PRESS in selected) {
+        addGestureHelper(
+            CUSTOM_KEYBOARD_HELPER_NAME,
+            layout,
+            renderCustomKeyboardPressHelperBody(selected, layout),
+        )
+    }
     if (GboardGestureFamilyFeature.LONG_PRESS_QUICK_ACTIONS in selected) {
         addGestureHelper(
             LONG_PRESS_HELPER_NAME,
@@ -372,6 +393,8 @@ private fun renderLongPressHelperBody(
 ): String {
     val stage = GboardGestureFamilyStage.LONG_PRESS_QUICK_ACTIONS
     val nextHelper = when {
+        GboardGestureFamilyFeature.CUSTOM_KEYBOARD_PRESS in selected ->
+            CUSTOM_KEYBOARD_HELPER_NAME
         GboardGestureFamilyFeature.ZHUYIN_TOGGLE in selected -> TOGGLE_HELPER_NAME
         else -> null
     }
@@ -383,6 +406,34 @@ private fun renderLongPressHelperBody(
 
             return-void
         """.trimIndent()
+    }
+    return """
+        ${emitGestureRuntimeCall(stage.call, layout.render(stage.operands))}
+
+        move-result v0
+
+        if-nez v0, :cond_return
+
+        $continuation
+
+        :cond_return
+        return-void
+    """.trimIndent()
+}
+
+private fun renderCustomKeyboardPressHelperBody(
+    selected: Set<GboardGestureFamilyFeature>,
+    layout: GestureRegisterLayout,
+): String {
+    val stage = GboardGestureFamilyStage.CUSTOM_KEYBOARD_PRESS
+    val continuation = if (GboardGestureFamilyFeature.ZHUYIN_TOGGLE in selected) {
+        """
+            invoke-direct/range {p0 .. p${layout.rangeEndParameterRegister}}, ${GboardVersionBindings.gestureDispatch.referenceNamed(TOGGLE_HELPER_NAME)}
+
+            return-void
+        """.trimIndent()
+    } else {
+        renderStockGestureDispatch(layout)
     }
     return """
         ${emitGestureRuntimeCall(stage.call, layout.render(stage.operands))}
@@ -460,6 +511,8 @@ private fun renderStockGestureDispatch(
 private fun Set<GboardGestureFamilyFeature>.entryHelperName(): String =
     when {
         GboardGestureFamilyFeature.LONG_PRESS_QUICK_ACTIONS in this -> LONG_PRESS_HELPER_NAME
+        GboardGestureFamilyFeature.CUSTOM_KEYBOARD_PRESS in this ->
+            CUSTOM_KEYBOARD_HELPER_NAME
         else -> TOGGLE_HELPER_NAME
     }
 
@@ -471,6 +524,9 @@ private fun MutableClass.verifyExactGestureFamilyState(
     val expectedHelperNames = buildSet {
         if (GboardGestureFamilyFeature.LONG_PRESS_QUICK_ACTIONS in selected) {
             add(LONG_PRESS_HELPER_NAME)
+        }
+        if (GboardGestureFamilyFeature.CUSTOM_KEYBOARD_PRESS in selected) {
+            add(CUSTOM_KEYBOARD_HELPER_NAME)
         }
         if (GboardGestureFamilyFeature.ZHUYIN_TOGGLE in selected) add(TOGGLE_HELPER_NAME)
     }
