@@ -70,6 +70,7 @@ public final class GboardZhuyinSlideRuntime {
     }
 
     public static void inheritPatchedMetadata(Object source, Object target) {
+        GboardTopRowCustomKeyboardRuntime.inheritPatchedMetadata(source, target);
         if (source == null || target == null || source == target || !isPatchedMetadata(source)) {
             return;
         }

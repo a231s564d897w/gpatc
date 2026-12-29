@@ -27,9 +27,15 @@ public final class GboardCustomKeyboardProfileStoreTest {
     }
 
     @Test
-    public void rejectsScriptActionsAndEmptyCommitValues() {
+    public void acceptsCompleteJavaScriptProfilesWithoutPlainTextCommitValues() {
+        assertTrue(GboardCustomKeyboardProfileStore.isCompleteKeyboardProfile(
+                scriptActions(25, false)));
         assertFalse(GboardCustomKeyboardProfileStore.isCompleteKeyboardProfile(
-                actions(25, true, false)));
+                scriptActions(25, true)));
+    }
+
+    @Test
+    public void rejectsPlainTextActionsWithEmptyCommitValues() {
         assertFalse(GboardCustomKeyboardProfileStore.isCompleteKeyboardProfile(
                 actions(25, false, true)));
     }
@@ -145,6 +151,21 @@ public final class GboardCustomKeyboardProfileStoreTest {
         assertEquals("callout fragment 0 ", parsed.get(0).commitText);
         assertEquals("callout fragment 24 ", parsed.get(24).commitText);
         assertTrue(GboardCustomKeyboardProfileStore.isCompleteKeyboardProfile(parsed));
+    }
+
+    private static List<SlotText> scriptActions(int count, boolean emptyScript) {
+        List<SlotText> result = new ArrayList<>();
+        for (int index = 0; index < count; index++) {
+            result.add(new SlotText(
+                    "script-action-" + index,
+                    "profile",
+                    "Key " + index,
+                    "",
+                    true,
+                    emptyScript && index == 0 ? "" : "return 'value-" + index + "';",
+                    GboardTopRowSwipeSettings.DEFAULT_TIMEOUT_MS));
+        }
+        return result;
     }
 
     private static List<SlotText> actions(int count, boolean script, boolean emptyCommit) {

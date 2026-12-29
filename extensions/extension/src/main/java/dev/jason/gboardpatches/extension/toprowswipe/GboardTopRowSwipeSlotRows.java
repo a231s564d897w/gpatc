@@ -55,7 +55,7 @@ final class GboardTopRowSwipeSlotRows {
 
         int profileCount = GboardCustomKeyboardProfileStore.profileCount(context);
         String profileSummary = profileCount == 0
-                ? "No keyboard profiles yet. Create a group with at least 25 plain-text actions " +
+                ? "No keyboard profiles yet. Create a group with at least 25 text or JavaScript actions " +
                         "in Manage Actions. The first 25 map in order: Q-P, A-L + Ñ, X-N."
                 : profileCount + " profile" + (profileCount == 1 ? "" : "s") +
                         " ready. The toolbar button cycles through them in group order, then " +

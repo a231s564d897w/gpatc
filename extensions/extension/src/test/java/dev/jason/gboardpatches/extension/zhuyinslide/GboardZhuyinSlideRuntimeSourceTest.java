@@ -74,6 +74,25 @@ public final class GboardZhuyinSlideRuntimeSourceTest {
     }
 
     @Test
+    public void customKeyboardExecutesJavascriptProfilesWithoutCommittingItsMarker()
+            throws Exception {
+        String runtime = new String(Files.readAllBytes(Path.of(
+                "src/main/java/dev/jason/gboardpatches/extension/zhuyinslide/"
+                        + "GboardTopRowCustomKeyboardRuntime.java")), StandardCharsets.UTF_8);
+        String store = new String(Files.readAllBytes(Path.of(
+                "src/main/java/dev/jason/gboardpatches/extension/toprowswipe/"
+                        + "GboardCustomKeyboardProfileStore.java")), StandardCharsets.UTF_8);
+
+        assertTrue(runtime.contains("QUICK_JS_PAYLOAD_PREFIX = \"__hc_qjs__:\""));
+        assertTrue(runtime.contains("GboardQuickJsFeature.consumePanelScript(service, service, config)"));
+        assertTrue(runtime.contains("maybeConsumeQuickJsProfilePress("));
+        assertTrue(runtime.contains("WeakIdentityMap<GboardQuickJsFeature.QuickJsSlotConfig>"));
+        assertTrue(store.contains("action.isJavaScript"));
+        assertTrue(store.contains("action.scriptText != null"));
+        assertFalse(store.contains("action.isJavaScript ||"));
+    }
+
+    @Test
     public void runtimeUsesWeakIdentityForMetadataCachesMarkersAndPointerOwners()
             throws Exception {
         String source = readSource("GboardZhuyinSlideRuntime.java");
