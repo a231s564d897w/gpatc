@@ -66,7 +66,7 @@ public final class GboardZhuyinSlideRuntimeSourceTest {
 
         int keyIndex = method.indexOf("int keyIndex");
         int keyIdGuard = method.indexOf("isEnglishQwertyKeyId(keyViewId)");
-        int actionLookup = method.indexOf("actionForLabel(view.getContext(), keyLabel)");
+        int actionLookup = method.indexOf("profileActionForLabel(view.getContext(), keyLabel)");
         assertTrue(keyIndex >= 0);
         assertTrue(method.contains("if (keyIndex != 19"));
         assertTrue(keyIdGuard > keyIndex);
