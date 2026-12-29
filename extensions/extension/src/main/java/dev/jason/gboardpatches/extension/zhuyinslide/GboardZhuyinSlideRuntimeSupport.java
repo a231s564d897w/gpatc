@@ -42,6 +42,7 @@ final class GboardZhuyinSlideRuntimeSupport {
     private final Method buildActionMethod;
     private final Constructor<?> metadataBuilderConstructor;
     private final Method copyMetadataMethod;
+    private final Method setKeyLabelTextsMethod;
     private final Method putActionMethod;
     private final Method buildMetadataMethod;
     private final Method currentActionMethod;
@@ -86,6 +87,8 @@ final class GboardZhuyinSlideRuntimeSupport {
 
         metadataBuilderConstructor = metadataBuilderClass.getDeclaredConstructor();
         copyMetadataMethod = metadataBuilderClass.getDeclaredMethod("m", actionSetClass);
+        setKeyLabelTextsMethod = metadataBuilderClass.getDeclaredMethod(
+                "y", int[].class, List.class);
         putActionMethod = metadataBuilderClass.getDeclaredMethod("v", actionDefClass);
         buildMetadataMethod = metadataBuilderClass.getDeclaredMethod("b");
 
@@ -114,6 +117,7 @@ final class GboardZhuyinSlideRuntimeSupport {
                 buildActionMethod,
                 metadataBuilderConstructor,
                 copyMetadataMethod,
+                setKeyLabelTextsMethod,
                 putActionMethod,
                 buildMetadataMethod,
                 currentActionMethod,
@@ -138,22 +142,6 @@ final class GboardZhuyinSlideRuntimeSupport {
         long token = softKeyBindingTokenField.getLong(softKeyView);
         Object result = softKeyBindMethod.invoke(softKeyView, metadata, Long.valueOf(token));
         return Boolean.TRUE.equals(result);
-    }
-
-    String primaryLabel(Object metadata) throws ReflectiveOperationException {
-        if (metadata == null) {
-            return null;
-        }
-        Object labelsObject = keyLabelTextsField.get(metadata);
-        if (!(labelsObject instanceof List<?> labels)) {
-            return null;
-        }
-        for (Object label : labels) {
-            if (label != null && !label.toString().trim().isEmpty()) {
-                return label.toString();
-            }
-        }
-        return null;
     }
 
     boolean hasCurrentOwner(Object tracker) throws ReflectiveOperationException {
@@ -259,12 +247,42 @@ final class GboardZhuyinSlideRuntimeSupport {
         }
         Object builder = metadataBuilderConstructor.newInstance();
         copyMetadataMethod.invoke(builder, metadata);
+        replacePrimaryLabel(builder, metadata,
+                displayLabel != null && !displayLabel.trim().isEmpty()
+                        ? displayLabel : commitText);
         putActionMethod.invoke(builder, buildPlainTextAction(
                 pressActionType,
                 commitText,
                 displayLabel != null && !displayLabel.trim().isEmpty()
                         ? displayLabel : commitText));
         return buildMetadataMethod.invoke(builder);
+    }
+
+    private void replacePrimaryLabel(Object builder, Object metadata, String label)
+            throws ReflectiveOperationException {
+        if (label == null || label.trim().isEmpty() || metadata == null) {
+            return;
+        }
+        Object rawIds = keyLabelIdsField.get(metadata);
+        Object rawLabels = keyLabelTextsField.get(metadata);
+        if (!(rawIds instanceof int[] ids) || !(rawLabels instanceof List<?> labels)
+                || ids.length == 0 || ids.length != labels.size()) {
+            return;
+        }
+        List<Object> updatedLabels = new ArrayList<>(labels);
+        int primaryIndex = -1;
+        for (int index = 0; index < updatedLabels.size(); index++) {
+            Object existing = updatedLabels.get(index);
+            if (existing != null && !existing.toString().trim().isEmpty()) {
+                primaryIndex = index;
+                break;
+            }
+        }
+        if (primaryIndex < 0) {
+            return;
+        }
+        updatedLabels.set(primaryIndex, label);
+        setKeyLabelTextsMethod.invoke(builder, ids.clone(), updatedLabels);
     }
 
     Object resolveGestureAction(Object tracker, float x, float y)

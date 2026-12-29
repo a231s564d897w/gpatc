@@ -126,14 +126,19 @@ public final class GboardTopRowCustomKeyboardRuntime {
             return;
         }
         try {
-            String label = profileId == null || profileId.isEmpty()
-                    ? "Stock keyboard"
-                    : GboardCustomKeyboardProfileStore.activeProfileName(context);
-            if (label == null || label.trim().isEmpty()) {
-                label = profileId == null || profileId.isEmpty()
-                        ? "Stock keyboard" : profileId;
+            int profileCount = GboardCustomKeyboardProfileStore.profileCount(context);
+            String label;
+            if (profileCount == 0) {
+                label = "Create a group with 25 plain-text actions in Snippets & Scripts";
+            } else if (profileId == null || profileId.isEmpty()) {
+                label = "Stock keyboard";
+            } else {
+                label = GboardCustomKeyboardProfileStore.activeProfileName(context);
+                if (label == null || label.trim().isEmpty()) {
+                    label = profileId;
+                }
             }
-            Toast.makeText(context, label, Toast.LENGTH_SHORT).show();
+            Toast.makeText(context, label, Toast.LENGTH_LONG).show();
         } catch (Throwable failure) {
             logFailure("Failed to show active custom keyboard profile", failure);
         }

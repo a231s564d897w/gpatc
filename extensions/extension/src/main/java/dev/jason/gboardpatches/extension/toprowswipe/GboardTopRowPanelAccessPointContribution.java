@@ -49,8 +49,7 @@ public final class GboardTopRowPanelAccessPointContribution {
                 result.add(TOKEN);
                 changed = true;
             }
-            if (GboardCustomKeyboardProfileStore.hasProfiles(context)
-                    && !result.contains(KEYBOARD_SWITCHER_TOKEN)) {
+            if (!result.contains(KEYBOARD_SWITCHER_TOKEN)) {
                 result.add(KEYBOARD_SWITCHER_TOKEN);
                 changed = true;
             }
@@ -118,20 +117,18 @@ public final class GboardTopRowPanelAccessPointContribution {
                 // Isolate main panel registration failure from pinned action registrations.
             }
         }
-        if (GboardCustomKeyboardProfileStore.hasProfiles(context)) {
-            try {
-                Icon icon = GboardCustomKeyboardSwitchIcon.createIcon(context);
-                if (icon != null) {
-                    activeHandles.register(
-                            controller,
-                            KEYBOARD_SWITCHER_TOKEN,
-                            icon,
-                            KEYBOARD_SWITCHER_LABEL,
-                            new CycleCustomKeyboardAction(context));
-                }
-            } catch (Throwable ignored) {
-                // A failed profile switcher must not block Snippets & Scripts registration.
+        try {
+            Icon icon = GboardCustomKeyboardSwitchIcon.createIcon(context);
+            if (icon != null) {
+                activeHandles.register(
+                        controller,
+                        KEYBOARD_SWITCHER_TOKEN,
+                        icon,
+                        KEYBOARD_SWITCHER_LABEL,
+                        new CycleCustomKeyboardAction(context));
             }
+        } catch (Throwable ignored) {
+            // A failed profile switcher must not block Snippets & Scripts registration.
         }
         if (snapshot.actions != null) {
             for (GboardTopRowSwipeSettings.SlotText action : snapshot.actions) {

@@ -1,5 +1,6 @@
 package dev.jason.gboardpatches.extension.zhuyinslide;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
@@ -27,6 +28,9 @@ public final class GboardZhuyinSlideRuntimeSourceTest {
         assertTrue(source.contains("actionSetClass.getDeclaredField(\"f\")"));
         assertTrue(source.contains("actionSetClass.getDeclaredField(\"g\")"));
         assertTrue(source.contains("actionSetClass.getDeclaredField(\"h\")"));
+        assertTrue(source.contains("\"y\", int[].class, List.class"));
+        assertTrue(source.contains("setKeyLabelTextsMethod.invoke(builder, ids.clone(), updatedLabels)"));
+        assertEquals(1, source.split("String primaryLabel(Object metadata)").length - 1);
         assertTrue(source.contains("actionSetClass.getDeclaredMethod(\"a\", actionTypeClass)"));
         assertTrue(source.contains("actionSetClass.getDeclaredMethod(\"b\", actionTypeClass)"));
         assertTrue(source.contains("pointerTrackerClass.getDeclaredField(\"n\")"));
