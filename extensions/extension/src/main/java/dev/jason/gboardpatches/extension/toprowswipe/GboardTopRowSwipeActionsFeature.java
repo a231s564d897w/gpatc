@@ -24,6 +24,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 
 import dev.jason.gboardpatches.extension.settings.GboardPatchesFeatureAvailability;
 import dev.jason.gboardpatches.extension.settings.GboardPatchesSettingsContract;
@@ -139,6 +140,14 @@ public final class GboardTopRowSwipeActionsFeature
                     true,
                     new ResetSlotsAction(host, strings)));
 
+            List<GboardTopRowSwipeSettings.SlotText> profileCandidates =
+                    new ArrayList<GboardTopRowSwipeSettings.SlotText>();
+            for (IndexedAction entry : groupActions) {
+                profileCandidates.add(entry.slot);
+            }
+            boolean customKeyboardProfile =
+                    GboardCustomKeyboardProfileStore.isCompleteKeyboardProfile(profileCandidates);
+
             List<GboardPatchesSettingsContract.Row> actionRows =
                     new ArrayList<GboardPatchesSettingsContract.Row>();
             if (groupActions.isEmpty()) {
@@ -153,6 +162,13 @@ public final class GboardTopRowSwipeActionsFeature
                             localIndex,
                             entry.slot.displayText,
                             entry.globalIndex);
+                    if (customKeyboardProfile
+                            && localIndex < GboardTopRowSwipeKeyLayout.ACTION_COUNT) {
+                        String keyLabel = GboardTopRowSwipeKeyLayout
+                                .labelAt(localIndex)
+                                .toUpperCase(Locale.ROOT);
+                        title = "[" + keyLabel + "] " + title;
+                    }
                     actionRows.add(new GboardPatchesSettingsContract.CommandRow(
                             title,
                             strings.slotSummary(entry.slot),
@@ -162,7 +178,8 @@ public final class GboardTopRowSwipeActionsFeature
             }
 
             String activeGroupSectionTitle = strings.groupDisplayName(activeGroup)
-                    + " (" + groupActions.size() + ")";
+                    + " (" + groupActions.size() + ")"
+                    + (customKeyboardProfile ? " · Custom Keyboard" : "");
 
             return new GboardPatchesSettingsContract.Screen(
                     strings.manageActionsTitle,
