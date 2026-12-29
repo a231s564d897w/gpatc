@@ -426,22 +426,22 @@ public final class GboardTopRowSwipeSettingsTest {
         assertTrue(screen.getRows().get(0).isEnabled());
         assertEquals("Manage actions & groups", screen.getRows().get(1).getTitle());
         assertTrue(screen.getRows().get(1) instanceof GboardPatchesSettingsContract.NavigationRow);
-        assertEquals("Toolbar panel button", screen.getRows().get(2).getTitle());
-        assertTrue(screen.getRows().get(2).isRestartRequired());
+        assertEquals("Custom Keyboard Profiles", screen.getRows().get(2).getTitle());\n        assertEquals("Toolbar panel button", screen.getRows().get(3).getTitle());
+        assertTrue(screen.getRows().get(3).isRestartRequired());
         assertEquals(
                 GboardTopRowSwipeSettings.PREF_KEY_SNIPPETS_SCRIPTS_TOOLBAR_PANEL_ENABLED,
-                screen.getRows().get(2).getRestartKey());
-        assertEquals("Auto-close panel after tap", screen.getRows().get(3).getTitle());
-        assertEquals("Panel columns", screen.getRows().get(4).getTitle());
-        assertEquals("Script persistent storage", screen.getRows().get(7).getTitle());
+                screen.getRows().get(3).getRestartKey());
+        assertEquals("Auto-close panel after tap", screen.getRows().get(4).getTitle());
+        assertEquals("Panel columns", screen.getRows().get(5).getTitle());
+        assertEquals("Script persistent storage", screen.getRows().get(8).getTitle());
         for (int index = 1; index < 10; index++) {
             assertFalse("Row should be disabled when master switch is off: "
                     + screen.getRows().get(index).getTitle(),
                     screen.getRows().get(index).isEnabled());
         }
-        assertEquals("Host APIs", screen.getRows().get(10).getTitle());
-        assertTrue(screen.getRows().get(10) instanceof GboardPatchesSettingsContract.NavigationRow);
-        assertEquals("Examples", screen.getRows().get(11).getTitle());
+        assertEquals("Host APIs", screen.getRows().get(11).getTitle());
+        assertTrue(screen.getRows().get(12) instanceof GboardPatchesSettingsContract.NavigationRow);
+        assertEquals("Examples", screen.getRows().get(12).getTitle());
         assertTrue(screen.getRows().get(11) instanceof GboardPatchesSettingsContract.NavigationRow);
         assertEquals("Execution Model", screen.getRows().get(12).getTitle());
         assertEquals(

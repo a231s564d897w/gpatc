@@ -67,7 +67,7 @@ final class GboardZhuyinSlideRuntimeSupport {
 
         softKeyBindMethod = softKeyViewClass.getDeclaredMethod("s", actionSetClass, long.class);
         softKeyMetadataField = softKeyViewClass.getDeclaredField("e");
-        keyViewIdField = actionSetClass.getDeclaredField("d");
+        keyViewIdField = findFieldOrNull(actionSetClass, "d");
         softKeyBindingTokenField = softKeyViewClass.getDeclaredField("f");
         pointerCurrentOwnerField = pointerTrackerClass.getDeclaredField("n");
         actionDefsField = actionSetClass.getDeclaredField("f");
@@ -89,8 +89,8 @@ final class GboardZhuyinSlideRuntimeSupport {
 
         metadataBuilderConstructor = metadataBuilderClass.getDeclaredConstructor();
         copyMetadataMethod = metadataBuilderClass.getDeclaredMethod("m", actionSetClass);
-        setKeyLabelTextsMethod = metadataBuilderClass.getDeclaredMethod(
-                "y", int[].class, List.class);
+        setKeyLabelTextsMethod = findMethodOrNull(
+                metadataBuilderClass, "y", int[].class, List.class);
         putActionMethod = metadataBuilderClass.getDeclaredMethod("v", actionDefClass);
         buildMetadataMethod = metadataBuilderClass.getDeclaredMethod("b");
 
@@ -138,12 +138,13 @@ final class GboardZhuyinSlideRuntimeSupport {
     }
 
     int keyViewId(Object metadata) throws ReflectiveOperationException {
-        return metadata == null ? 0 : keyViewIdField.getInt(metadata);
+        return metadata == null || keyViewIdField == null
+                ? 0 : keyViewIdField.getInt(metadata);
     }
 
     boolean rebindSoftKey(Object softKeyView, Object metadata)
             throws ReflectiveOperationException {
-        if (softKeyView == null || metadata == null) {
+        if (softKeyView == null || metadata == null || softKeyBindingTokenField == null) {
             return false;
         }
         long token = softKeyBindingTokenField.getLong(softKeyView);
@@ -267,7 +268,8 @@ final class GboardZhuyinSlideRuntimeSupport {
 
     private void replacePrimaryLabel(Object builder, Object metadata, String label)
             throws ReflectiveOperationException {
-        if (label == null || label.trim().isEmpty() || metadata == null) {
+        if (label == null || label.trim().isEmpty() || metadata == null
+                || setKeyLabelTextsMethod == null) {
             return;
         }
         Object rawIds = keyLabelIdsField.get(metadata);
@@ -321,6 +323,23 @@ final class GboardZhuyinSlideRuntimeSupport {
         setSingleActionMethod.invoke(
                 builder, Integer.valueOf(PLAIN_TEXT_KEYCODE), commitIntention, text);
         return buildActionMethod.invoke(builder);
+    }
+
+    private static Field findFieldOrNull(Class<?> owner, String name) {
+        try {
+            return owner.getDeclaredField(name);
+        } catch (NoSuchFieldException ignored) {
+            return null;
+        }
+    }
+
+    private static Method findMethodOrNull(
+            Class<?> owner, String name, Class<?>... parameterTypes) {
+        try {
+            return owner.getDeclaredMethod(name, parameterTypes);
+        } catch (NoSuchMethodException ignored) {
+            return null;
+        }
     }
 
     private static Class<?> resolve(ClassLoader classLoader, String className)
