@@ -1,5 +1,6 @@
 package dev.jason.gboardpatches.extension.toprowswipe;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
