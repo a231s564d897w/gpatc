@@ -11,7 +11,7 @@ public class GboardTopRowSwipeSettings {
     public static final int SLOT_COUNT = 10;
     public static final String DEFAULT_GROUP_ID = "default";
     public static final int MAX_GROUP_COUNT = 12;
-    public static final int MAX_ACTION_COUNT = 100;
+    public static final int MAX_ACTION_COUNT = MAX_GROUP_COUNT * GboardTopRowSwipeKeyLayout.ACTION_COUNT;
     public static final int DEFAULT_PANEL_COLUMNS = 5;
     public static final int MIN_PANEL_COLUMNS = 1;
     public static final int MAX_PANEL_COLUMNS = 10;

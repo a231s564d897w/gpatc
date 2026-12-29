@@ -33,6 +33,13 @@ public final class GboardCustomKeyboardProfileStoreTest {
                 actions(25, false, true)));
     }
 
+    @Test
+    public void actionCapacityCanHoldOneFullProfilePerConfiguredGroup() {
+        assertTrue(GboardTopRowSwipeSettings.MAX_ACTION_COUNT
+                >= GboardTopRowSwipeSettings.MAX_GROUP_COUNT
+                        * GboardTopRowSwipeKeyLayout.ACTION_COUNT);
+    }
+
     private static List<SlotText> actions(int count, boolean script, boolean emptyCommit) {
         List<SlotText> result = new ArrayList<>();
         for (int index = 0; index < count; index++) {

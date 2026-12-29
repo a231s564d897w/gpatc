@@ -120,7 +120,7 @@ public final class GboardTopRowPanelAccessPointContribution {
         }
         if (GboardCustomKeyboardProfileStore.hasProfiles(context)) {
             try {
-                Icon icon = GboardTopRowPanelIcon.createIcon(context);
+                Icon icon = GboardCustomKeyboardSwitchIcon.createIcon(context);
                 if (icon != null) {
                     activeHandles.register(
                             controller,

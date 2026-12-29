@@ -25,7 +25,7 @@ public final class GboardTopRowCustomKeyboardRuntime {
 
     private static final Map<ClassLoader, WeakReference<GboardZhuyinSlideRuntimeSupport>>
             SUPPORTS = Collections.synchronizedMap(new WeakHashMap<>());
-    private static final Map<Object, Object> ORIGINAL_METADATA_BY_PATCHED =
+    private static final Map<View, KeyMetadataState> KEY_METADATA_BY_VIEW =
             Collections.synchronizedMap(new WeakHashMap<>());
 
     private GboardTopRowCustomKeyboardRuntime() {
@@ -39,7 +39,7 @@ public final class GboardTopRowCustomKeyboardRuntime {
         if (!(softKeyView instanceof View view) || metadata == null) {
             return metadata;
         }
-        Object originalMetadata = resolveOriginalMetadata(metadata);
+        Object originalMetadata = resolveOriginalMetadata(view, metadata);
         try {
             GboardZhuyinSlideRuntimeSupport support =
                     supportFor(softKeyView.getClass().getClassLoader());
@@ -55,7 +55,7 @@ public final class GboardTopRowCustomKeyboardRuntime {
                 return originalMetadata;
             }
             GboardZhuyinSlideRuntime.inheritPatchedMetadata(originalMetadata, patched);
-            ORIGINAL_METADATA_BY_PATCHED.put(patched, originalMetadata);
+            rememberPatchedMetadata(view, originalMetadata, patched);
             return patched;
         } catch (Throwable failure) {
             logFailure("Failed to apply custom keyboard key metadata", failure);
@@ -73,9 +73,33 @@ public final class GboardTopRowCustomKeyboardRuntime {
         return profileId;
     }
 
-    private static Object resolveOriginalMetadata(Object metadata) {
-        Object original = ORIGINAL_METADATA_BY_PATCHED.get(metadata);
-        return original != null ? original : metadata;
+    private static Object resolveOriginalMetadata(View view, Object metadata) {
+        synchronized (KEY_METADATA_BY_VIEW) {
+            KeyMetadataState state = KEY_METADATA_BY_VIEW.get(view);
+            if (state != null && state.patchedMetadata == metadata) {
+                return state.originalMetadata;
+            }
+            KEY_METADATA_BY_VIEW.put(view, new KeyMetadataState(metadata, null));
+            return metadata;
+        }
+    }
+
+    private static void rememberPatchedMetadata(
+            View view, Object originalMetadata, Object patchedMetadata) {
+        synchronized (KEY_METADATA_BY_VIEW) {
+            KEY_METADATA_BY_VIEW.put(
+                    view, new KeyMetadataState(originalMetadata, patchedMetadata));
+        }
+    }
+
+    private static final class KeyMetadataState {
+        final Object originalMetadata;
+        final Object patchedMetadata;
+
+        KeyMetadataState(Object originalMetadata, Object patchedMetadata) {
+            this.originalMetadata = originalMetadata;
+            this.patchedMetadata = patchedMetadata;
+        }
     }
 
     private static GboardZhuyinSlideRuntimeSupport supportFor(ClassLoader loader)
@@ -123,7 +147,7 @@ public final class GboardTopRowCustomKeyboardRuntime {
                         supportFor(view.getClass().getClassLoader());
                 Object currentMetadata = support.currentMetadata(view);
                 Object originalMetadata = currentMetadata != null
-                        ? resolveOriginalMetadata(currentMetadata) : null;
+                        ? resolveOriginalMetadata(view, currentMetadata) : null;
                 if (originalMetadata != null) {
                     support.rebindSoftKey(view, originalMetadata);
                 }

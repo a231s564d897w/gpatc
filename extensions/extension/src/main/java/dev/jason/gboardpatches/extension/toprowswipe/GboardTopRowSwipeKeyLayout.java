@@ -21,7 +21,18 @@ public final class GboardTopRowSwipeKeyLayout {
     /** Returns the action index for a mapped Latin key label, or -1 if unmapped. */
     public static int indexForLabel(String label) {
         if (label == null) return -1;
-        String normalized = label.trim().toLowerCase(java.util.Locale.ROOT);
+        String normalized = java.text.Normalizer.normalize(
+                label.trim(), java.text.Normalizer.Form.NFKC)
+                .toLowerCase(java.util.Locale.ROOT);
+        int lineBreak = normalized.indexOf('\n');
+        if (lineBreak >= 0) {
+            normalized = normalized.substring(0, lineBreak).trim();
+        }
+        int tab = normalized.indexOf('\t');
+        if (tab >= 0) {
+            normalized = normalized.substring(0, tab).trim();
+        }
+        normalized = normalized.replace("\u200b", "").replace("\ufeff", "");
         if (normalized.length() != 1) return -1;
         for (int index = 0; index < LABELS.length; index++) {
             if (LABELS[index].equals(normalized)) return index;

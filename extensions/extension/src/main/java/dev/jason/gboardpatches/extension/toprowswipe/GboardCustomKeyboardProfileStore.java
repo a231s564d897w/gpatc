@@ -33,7 +33,25 @@ public final class GboardCustomKeyboardProfileStore {
     }
 
     public static boolean hasProfiles(Context context) {
-        return !availableProfiles(context).isEmpty();
+        return profileCount(context) > 0;
+    }
+
+    public static int profileCount(Context context) {
+        return availableProfiles(context).size();
+    }
+
+    public static String activeProfileName(Context context) {
+        String activeId = activeProfileId(context);
+        if (activeId.isEmpty()) {
+            return "";
+        }
+        for (ActionGroup group : availableProfiles(context)) {
+            if (group != null && activeId.equals(group.id)) {
+                return group.name == null || group.name.trim().isEmpty()
+                        ? group.id : group.name.trim();
+            }
+        }
+        return "";
     }
 
     /** Cycles through all complete profiles and then returns to Gboard's stock key actions. */
@@ -82,7 +100,6 @@ public final class GboardCustomKeyboardProfileStore {
         if (preferences == null) {
             return null;
         }
-        GboardTopRowSwipeSettingsStore.ensureDefaults(preferences);
         String activeGroupId = preferences.getString(PREF_KEY_ACTIVE_GROUP_ID, "");
         if (activeGroupId == null || activeGroupId.isEmpty()) {
             return null;
@@ -161,7 +178,8 @@ public final class GboardCustomKeyboardProfileStore {
         for (int index = 0; index < GboardTopRowSwipeKeyLayout.ACTION_COUNT; index++) {
             SlotText action = actions.get(index);
             if (action == null || action.isJavaScript
-                    || action.commitText == null || action.commitText.isEmpty()) {
+                    || action.displayText == null || action.displayText.trim().isEmpty()
+                    || action.commitText == null || action.commitText.trim().isEmpty()) {
                 return false;
             }
         }
