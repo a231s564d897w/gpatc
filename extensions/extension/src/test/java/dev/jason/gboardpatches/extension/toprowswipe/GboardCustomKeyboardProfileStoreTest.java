@@ -58,6 +58,49 @@ public final class GboardCustomKeyboardProfileStoreTest {
         assertEquals("", GboardCustomKeyboardProfileStore.nextProfileId(List.of(), "work"));
     }
 
+
+    @Test
+    public void snippetsAndScriptsCodecRoundTripsTwelveCompleteKeyboardProfiles() {
+        List<GboardTopRowSwipeSettings.ActionGroup> groups = new ArrayList<>();
+        List<SlotText> allActions = new ArrayList<>();
+        for (int groupIndex = 0;
+                groupIndex < GboardTopRowSwipeSettings.MAX_GROUP_COUNT;
+                groupIndex++) {
+            String groupId = "keyboard_" + groupIndex;
+            groups.add(new GboardTopRowSwipeSettings.ActionGroup(
+                    groupId, "Keyboard " + groupIndex));
+            for (int keyIndex = 0;
+                    keyIndex < GboardTopRowSwipeKeyLayout.ACTION_COUNT;
+                    keyIndex++) {
+                String value = groupId + "_key_" + keyIndex;
+                allActions.add(new SlotText(
+                        value,
+                        groupId,
+                        value,
+                        value,
+                        false,
+                        "",
+                        GboardTopRowSwipeSettings.DEFAULT_TIMEOUT_MS));
+            }
+        }
+
+        String json = GboardTopRowSwipeSettingsPreviewData.serializeActionsJson(
+                allActions,
+                groups,
+                GboardTopRowSwipeSettings.DEFAULT_TIMEOUT_MAX_MS);
+        List<SlotText> parsed = GboardTopRowSwipeSettingsPreviewData.parseActionsJson(
+                json,
+                groups,
+                GboardTopRowSwipeSettings.DEFAULT_TIMEOUT_MAX_MS);
+
+        assertEquals(
+                GboardTopRowSwipeSettings.MAX_GROUP_COUNT
+                        * GboardTopRowSwipeKeyLayout.ACTION_COUNT,
+                parsed.size());
+        assertEquals("keyboard_0_key_0", parsed.get(0).id);
+        assertEquals("keyboard_11_key_24", parsed.get(parsed.size() - 1).id);
+    }
+
     private static List<SlotText> actions(int count, boolean script, boolean emptyCommit) {
         List<SlotText> result = new ArrayList<>();
         for (int index = 0; index < count; index++) {
