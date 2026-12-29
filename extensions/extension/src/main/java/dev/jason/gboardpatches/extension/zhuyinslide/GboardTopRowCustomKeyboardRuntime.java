@@ -7,6 +7,7 @@ import android.util.Log;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
+import android.widget.Toast;
 
 import java.lang.ref.WeakReference;
 import java.util.Collections;
@@ -70,6 +71,7 @@ public final class GboardTopRowCustomKeyboardRuntime {
         }
         String profileId = GboardCustomKeyboardProfileStore.advanceActiveProfile(context);
         refreshVisibleKeyboard();
+        showActiveProfile(context, profileId);
         return profileId;
     }
 
@@ -116,6 +118,24 @@ public final class GboardTopRowCustomKeyboardRuntime {
                 SUPPORTS.put(loader, new WeakReference<>(support));
             }
             return support;
+        }
+    }
+
+    private static void showActiveProfile(Context context, String profileId) {
+        if (context == null) {
+            return;
+        }
+        try {
+            String label = profileId == null || profileId.isEmpty()
+                    ? "Stock keyboard"
+                    : GboardCustomKeyboardProfileStore.activeProfileName(context);
+            if (label == null || label.trim().isEmpty()) {
+                label = profileId == null || profileId.isEmpty()
+                        ? "Stock keyboard" : profileId;
+            }
+            Toast.makeText(context, label, Toast.LENGTH_SHORT).show();
+        } catch (Throwable failure) {
+            logFailure("Failed to show active custom keyboard profile", failure);
         }
     }
 
