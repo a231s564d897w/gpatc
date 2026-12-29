@@ -65,7 +65,7 @@ public final class GboardCustomKeyboardProfileStore {
         }
 
         List<ActionGroup> profiles = availableProfiles(context);
-        String currentId = preferences.getString(PREF_KEY_ACTIVE_GROUP_ID, "");
+        String currentId = readActiveGroupId(preferences);
         String nextId = nextProfileId(profiles, currentId);
         preferences.edit().putString(PREF_KEY_ACTIVE_GROUP_ID, nextId).apply();
         return nextId;
@@ -76,8 +76,7 @@ public final class GboardCustomKeyboardProfileStore {
             return "";
         }
         SharedPreferences preferences = GboardTopRowSwipeSettingsStore.preferences(context);
-        return preferences != null
-                ? preferences.getString(PREF_KEY_ACTIVE_GROUP_ID, "") : "";
+        return readActiveGroupId(preferences);
     }
 
     /** Resolves the configured action for a physical QWERTY key in the active profile. */
@@ -90,8 +89,8 @@ public final class GboardCustomKeyboardProfileStore {
         if (preferences == null) {
             return null;
         }
-        String activeGroupId = preferences.getString(PREF_KEY_ACTIVE_GROUP_ID, "");
-        if (activeGroupId == null || activeGroupId.isEmpty()) {
+        String activeGroupId = readActiveGroupId(preferences);
+        if (activeGroupId.isEmpty()) {
             return null;
         }
 
@@ -103,6 +102,18 @@ public final class GboardCustomKeyboardProfileStore {
      * SoftKey binding runs once per key view. Cache the selected group's ordered actions so
      * parsing the full Snippets & Scripts JSON does not happen for every individual key.
      */
+    private static String readActiveGroupId(SharedPreferences preferences) {
+        if (preferences == null) {
+            return "";
+        }
+        try {
+            String value = preferences.getString(PREF_KEY_ACTIVE_GROUP_ID, "");
+            return value != null ? value : "";
+        } catch (ClassCastException ignored) {
+            return "";
+        }
+    }
+
     private static List<SlotText> cachedActionsForGroup(
             SharedPreferences preferences, String groupId) {
         synchronized (CACHE_LOCK) {
